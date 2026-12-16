@@ -14,8 +14,8 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.SpinnerNumberModel;
 
-import ncb.data.ClassEquipment;
 import ncb.data.Feature;
+import ncb.data.StartingEquipment;
 import ncb.data.interfaces.Customizable;
 import ncb.data.loadables.CharacterClass;
 import ncb.ui.NoHorizontalScrollPanel;
@@ -242,7 +242,7 @@ public class ClassEditPanel extends EditPanel implements ActionListener
 	private String getEquipment()
 	{
 		List<String> equipStrings = new ArrayList<>();
-		for (ClassEquipment ce : cls.getEquipmentOptions())
+		for (StartingEquipment ce : cls.getEquipmentOptions())
 		{
 			if (ce.getItems().isBlank())
 			{
@@ -259,7 +259,7 @@ public class ClassEditPanel extends EditPanel implements ActionListener
 	private void updateEquipment(String s)
 	{
 		String[] equipmentOptions = s.split("\\|");
-		List<ClassEquipment> equips = new ArrayList<>();
+		List<StartingEquipment> equips = new ArrayList<>();
 		List<String> invalid = new ArrayList<>();
 		for (String eo : equipmentOptions)
 		{
@@ -297,7 +297,7 @@ public class ClassEditPanel extends EditPanel implements ActionListener
 				{
 					notes = Integer.parseInt(eo.replace("Notes:", "").trim());
 				}
-				ClassEquipment ce = new ClassEquipment();
+				StartingEquipment ce = new StartingEquipment();
 				ce.setItems(items);
 				ce.setNotes(notes);
 				equips.add(ce);

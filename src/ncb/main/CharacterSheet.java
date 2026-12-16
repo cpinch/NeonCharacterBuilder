@@ -220,9 +220,7 @@ public class CharacterSheet implements AlertsChanges, GetAll, HasState
 
 		setCharClass(CharacterClass.getByName(data.getString("charClassName")));
 		setSpecies(Species.getByName(data.getString("speciesName")));
-		// TODO Background Loading
-		// setBackground(Background.getByName(data.getString("backgroundName")));
-		setBackground(Background.getCustom());
+		setBackground(Background.getByName(data.getString("backgroundName")));
 
 		// Safety
 		if (charClass == null)
@@ -422,7 +420,7 @@ public class CharacterSheet implements AlertsChanges, GetAll, HasState
 	public int getAllNotes()
 	{
 		// Species never gives notes
-		return charClass.getEquipmentNotes() + background.getNotes();
+		return charClass.getEquipmentNotes() + background.getEquipmentNotes();
 	}
 
 	public List<String> getAllResistances()
@@ -791,9 +789,7 @@ public class CharacterSheet implements AlertsChanges, GetAll, HasState
 
 	public String getEquipmentItems()
 	{
-		// TODO Background Loading - If backgrounds can give equipment, need to update
-		// this
-		return charClass.getEquipmentItems();
+		return charClass.getEquipmentItems() + "\n" + background.getEquipmentItems();
 	}
 
 	public boolean canMulticlassOutOfCurrentClasses()

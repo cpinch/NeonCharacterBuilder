@@ -84,30 +84,17 @@ public class BackgroundHomeworldPanel extends JPanel implements ActionListener, 
 		Background bg = sheet.getBackground();
 		if (bg != null)
 		{
-			if (bg.getName().equals("Custom"))
-			{
-				home.setVisible(true);
-				home.setSelectedItem(bg.getHomeworld());
-				label.setText("Homeworld: ");
+			home.setSelectedItem(bg.getHomeworld());
 
-				List<String> homeworldSug = getHomeworldSuggestions(sheet.getSpecies());
-				if (homeworldSug.isEmpty())
-				{
-					suggestions.setVisible(false);
-				}
-				else
-				{
-					suggestions.setVisible(true);
-					suggestions.setText("<html><i>Suggested Homeworlds: " + String.join(", ", homeworldSug));
-				}
+			List<String> homeworldSug = getHomeworldSuggestions(sheet.getSpecies());
+			if (homeworldSug.isEmpty())
+			{
+				suggestions.setVisible(false);
 			}
 			else
 			{
-				home.setVisible(false);
-				suggestions.setVisible(false);
-				Homeworld h = bg.getHomeworld();
-				label.setText("Homeworld: " + h.getName());
-				updateHomeworldDesc(h);
+				suggestions.setVisible(true);
+				suggestions.setText("<html><i>Suggested Homeworlds: " + String.join(", ", homeworldSug));
 			}
 		}
 	}

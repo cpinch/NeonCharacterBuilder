@@ -8,11 +8,11 @@ import java.util.Optional;
 
 import org.json.JSONObject;
 
-import ncb.data.ClassEquipment;
 import ncb.data.ClassSpells;
 import ncb.data.Feature;
 import ncb.data.SpellChoice;
 import ncb.data.SpellSlots;
+import ncb.data.StartingEquipment;
 import ncb.data.enums.Ability;
 import ncb.data.enums.ArmorTraining;
 import ncb.data.enums.Skill;
@@ -254,7 +254,7 @@ public class CharacterClass extends Feature
 	private Ability spellcastingAbility = null;
 	private final List<Ability> primaryAbilities = new ArrayList<>();
 	private final List<Ability> primaryAbilityOptions = new ArrayList<>();
-	private final List<ClassEquipment> equipment = new ArrayList<>();
+	private final List<StartingEquipment> equipment = new ArrayList<>();
 	private final List<Feature> classFeatures = new ArrayList<>();
 	private boolean fullSlots = false;
 	private final List<SpellSlots> spellSlots = new ArrayList<>();
@@ -342,7 +342,7 @@ public class CharacterClass extends Feature
 		});
 	}
 
-	public List<ClassEquipment> getEquipmentOptions()
+	public List<StartingEquipment> getEquipmentOptions()
 	{
 		if (multiclass)
 		{
@@ -352,7 +352,7 @@ public class CharacterClass extends Feature
 		return new ArrayList<>(equipment);
 	}
 
-	public void setEquipmentOptions(List<ClassEquipment> equipment)
+	public void setEquipmentOptions(List<StartingEquipment> equipment)
 	{
 		updateConfig(this.equipment, equipment, (v) ->
 		{
@@ -525,7 +525,7 @@ public class CharacterClass extends Feature
 		}
 		getObjList(data, "equipment").forEach(e ->
 		{
-			ClassEquipment eq = new ClassEquipment();
+			StartingEquipment eq = new StartingEquipment();
 			eq.loadConfig(e);
 			equipment.add(eq);
 		});

@@ -7,6 +7,7 @@ import java.util.List;
 
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
+import javax.swing.DefaultComboBoxModel;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -42,12 +43,11 @@ public class BackgroundSkillsPanel extends JPanel implements ActionListener, Lis
 		label = UILib.addLabel(this, "Skill Proficiencies: ");
 		label.putClientProperty(FlatClientProperties.STYLE, "font: bold");
 
-		// Custom backgrounds have 2 of any skill + 1 of Computers/Technology
-		// TODO Background loading
 		skill1 = UILib.getComboBox(Skill.realValues(), this);
 		add(skill1);
 		skill2 = UILib.getComboBox(Skill.realValues(), this);
 		add(skill2);
+		// All backgrounds select one of Computers or Technology
 		skill3 = UILib.getComboBox(new Skill[]
 		{ Skill.Computers, Skill.Technology }, this);
 		add(skill3);
@@ -74,25 +74,30 @@ public class BackgroundSkillsPanel extends JPanel implements ActionListener, Lis
 		Background bg = sheet.getBackground();
 		if (bg != null)
 		{
-			if (bg.getName().equals("Custom"))
+			Skill[] options = bg.getSkillSelectionOptions().contains(Skill.Any) ? Skill.realValues()
+					: bg.getSkillSelectionOptions().toArray(new Skill[0]);
+			skill1.removeActionListener(this);
+			DefaultComboBoxModel<Skill> model1 = new DefaultComboBoxModel<>(options);
+			skill1.setModel(model1);
+			skill2.removeActionListener(this);
+			DefaultComboBoxModel<Skill> model2 = new DefaultComboBoxModel<>(options);
+			skill2.setModel(model2);
+
+			List<Skill> selectedSkills = new ArrayList<>(bg.getSkillsSelected());
+			if (selectedSkills.isEmpty())
 			{
-				List<Skill> bgSkills = new ArrayList<>(bg.getSkillsSelected());
-				skill1.setVisible(true);
-				skill1.setSelectedItem(bgSkills.get(0));
-				skill2.setVisible(true);
-				skill2.setSelectedItem(bgSkills.get(1));
-				skill3.setVisible(true);
-				skill3.setSelectedItem(bgSkills.get(2));
-				label.setText("Skill Proficiencies: ");
+				skill1.setSelectedIndex(0);
+				skill2.setSelectedIndex(1);
+				skill3.setSelectedIndex(0);
 			}
 			else
 			{
-				skill1.setVisible(false);
-				skill2.setVisible(false);
-				skill3.setVisible(false);
-				label.setText("Skill Proficiencies: "
-						+ String.join(", ", bg.getSkillsGranted().stream().map(s -> s.toString()).toList()));
+				skill1.setSelectedItem(selectedSkills.get(0));
+				skill2.setSelectedItem(selectedSkills.get(1));
+				skill3.setSelectedItem(selectedSkills.get(2));
 			}
+			skill1.addActionListener(this);
+			skill2.addActionListener(this);
 		}
 	}
 }

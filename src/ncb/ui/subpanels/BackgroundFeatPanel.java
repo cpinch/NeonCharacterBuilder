@@ -81,12 +81,13 @@ public class BackgroundFeatPanel extends JPanel implements ActionListener, Liste
 		Background bg = sheet.getBackground();
 		if (bg != null)
 		{
-			if (bg.getName().equals("Custom"))
+			if (bg.getSpecificFeatNames().isEmpty())
 			{
 				Feat bgFeat = bg.getFeat();
+				feats.removeActionListener(this);
 				feats.removeAllItems();
 				Feat.getAllValidFeatsOfType(sheet, "Origin").forEach(f -> feats.addItem(f));
-				feats.setVisible(true);
+				feats.addActionListener(this);
 				if (((DefaultComboBoxModel<Feat>) feats.getModel()).getIndexOf(bgFeat) > 0)
 				{
 					feats.setSelectedItem(bgFeat);
@@ -95,14 +96,22 @@ public class BackgroundFeatPanel extends JPanel implements ActionListener, Liste
 				{
 					feats.setSelectedIndex(0);
 				}
-				label.setText("Feat: ");
 			}
 			else
 			{
-				feats.setVisible(false);
-				Feat f = bg.getFeat();
-				label.setText("Feat: " + f.getName());
-				desc.setSelected(f);
+				Feat bgFeat = bg.getFeat();
+				feats.removeActionListener(this);
+				feats.removeAllItems();
+				bg.getSpecificFeats().forEach(f -> feats.addItem(f));
+				feats.addActionListener(this);
+				if (((DefaultComboBoxModel<Feat>) feats.getModel()).getIndexOf(bgFeat) > 0)
+				{
+					feats.setSelectedItem(bgFeat);
+				}
+				else if (feats.getItemCount() > 0)
+				{
+					feats.setSelectedIndex(0);
+				}
 			}
 		}
 	}

@@ -179,6 +179,8 @@ public class Feature implements AlertsChanges, HasState, HasConfig, GetAll, Clon
 	private final List<Spell> optSpellChoices = new ArrayList<>();
 	private String optSelectableType = "";
 	private String featTrait = "";
+	private final List<String> featNames = new ArrayList<>();
+	private boolean isAbilityScoreIncrease = false;
 	private boolean optFeatIgnoreReqs = false;
 	private final Map<String, DamageType> resistanceByHomeworldTrait = new HashMap<>();
 	private final Map<Skill, Ability> skillsAddExtraAbility = new HashMap<>();
@@ -652,6 +654,38 @@ public class Feature implements AlertsChanges, HasState, HasConfig, GetAll, Clon
 		});
 	}
 
+	public List<String> getSpecificFeatNames()
+	{
+		return featNames;
+	}
+
+	public List<Feat> getSpecificFeats()
+	{
+		return featNames.stream().map(fn -> Feat.getByName(fn)).collect(Collectors.toList());
+	}
+
+	public void setSpecificFeats(List<Feat> feats)
+	{
+		updateConfig(featNames, feats.stream().map(f -> f.getName()).collect(Collectors.toList()), (v) ->
+		{
+			this.featNames.clear();
+			this.featNames.addAll(v);
+		});
+	}
+
+	public boolean isAbilityScoreIncrease()
+	{
+		return isAbilityScoreIncrease;
+	}
+
+	public void setIsAbilityScoreIncrease(boolean b)
+	{
+		updateConfig(isAbilityScoreIncrease, b, (v) ->
+		{
+			this.isAbilityScoreIncrease = v;
+		});
+	}
+
 	public Map<String, DamageType> getResistancesByHomeworld()
 	{
 		return new HashMap<>(resistanceByHomeworldTrait);
@@ -903,6 +937,8 @@ public class Feature implements AlertsChanges, HasState, HasConfig, GetAll, Clon
 		json = putObjList(json, "abilityIncreaseOptions",
 				abilityIncreaseOptions.stream().map(ia -> ia.saveConfig()).toList());
 		json = putList(json, "extraSpellLists", addExtraSpellLists.stream().map(sl -> sl.getName()).toList());
+		json = putList(json, "specificFeatNames", featNames);
+		json = putBool(json, "ablInc", isAbilityScoreIncrease);
 
 		return json;
 	}
@@ -1011,6 +1047,9 @@ public class Feature implements AlertsChanges, HasState, HasConfig, GetAll, Clon
 		addExtraSpellLists.clear();
 		addExtraSpellLists
 				.addAll(getList(data, "extraSpellLists").stream().map(sln -> SpellList.getForClass(sln)).toList());
+		featNames.clear();
+		featNames.addAll(getList(data, "specificFeatNames"));
+		isAbilityScoreIncrease = data.optBoolean("ablInc", false);
 	}
 
 	// Used for upgrades, as we want to keep the same state
@@ -1449,6 +1488,8 @@ public class Feature implements AlertsChanges, HasState, HasConfig, GetAll, Clon
 		this.skillsAddExtraAbility.putAll(original.skillsAddExtraAbility);
 		this.spellChoices.putAll(original.spellChoices);
 		this.addExtraSpellLists.addAll(original.addExtraSpellLists);
+		this.featNames.addAll(original.featNames);
+		this.isAbilityScoreIncrease = original.isAbilityScoreIncrease;
 		// We, obviously, do not copy upgrades
 	}
 }

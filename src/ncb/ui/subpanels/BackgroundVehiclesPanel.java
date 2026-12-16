@@ -36,7 +36,6 @@ public class BackgroundVehiclesPanel extends JPanel implements ListensForChanges
 
 		text = UILib.getTextField();
 		add(text);
-		// TODO Future - Vehicle Proficiency Selection
 		text.setEditable(false);
 
 		updateProperty(PropertyListener.BACKGROUND);
@@ -48,16 +47,13 @@ public class BackgroundVehiclesPanel extends JPanel implements ListensForChanges
 		Background bg = sheet.getBackground();
 		if (bg != null)
 		{
-			if (bg.getName().equals("Custom"))
+			if (bg.getVehicleProfs().isEmpty())
 			{
-				text.setVisible(true);
 				text.setText("2 Vehicle Proficiencies");
-				label.setText("Vehicle Proficiencies: ");
 			}
 			else
 			{
-				text.setVisible(false);
-				label.setText("Vehicle Proficiencies: " + String.join(", ", bg.getVehicleProfs()));
+				text.setText(String.join(", ", bg.getVehicleProfs()));
 			}
 		}
 	}

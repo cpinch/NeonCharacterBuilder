@@ -12,6 +12,7 @@ import ncb.data.enums.ArmorTraining;
 import ncb.data.enums.DamageType;
 import ncb.data.enums.Skill;
 import ncb.data.interfaces.Customizable;
+import ncb.data.loadables.Feat;
 import ncb.data.loadables.Language;
 import ncb.data.loadables.Spell;
 import ncb.ui.CollapsablePanel;
@@ -109,7 +110,7 @@ public abstract class EditPanel extends NoHorizontalScrollPanel
 			{
 				try
 				{
-					dmgTypes.add(DamageType.valueOf(s.trim()));
+					dmgTypes.add(DamageType.typeFromStr(s.trim()));
 				}
 				catch (Exception e)
 				{
@@ -215,6 +216,29 @@ public abstract class EditPanel extends NoHorizontalScrollPanel
 		}
 		showErrorMessage(invalid, "language");
 		return langs;
+	}
+
+	protected List<Feat> parseFeats(String[] strings)
+	{
+		List<Feat> feats = new ArrayList<>();
+		List<String> invalid = new ArrayList<>();
+		for (String s : strings)
+		{
+			if (!s.isBlank())
+			{
+				Feat f = Feat.getByName(s.trim());
+				if (f != null)
+				{
+					feats.add(f);
+				}
+				else
+				{
+					invalid.add(s);
+				}
+			}
+		}
+		showErrorMessage(invalid, "fets");
+		return feats;
 	}
 
 	protected String spellToText(Spell spell)

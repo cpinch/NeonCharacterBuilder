@@ -70,24 +70,17 @@ public class BackgroundAbilitiesPanel extends JPanel implements ActionListener, 
 		Background bg = sheet.getBackground();
 		if (bg != null)
 		{
-			if (bg.getName().equals("Custom"))
+			List<Ability> selectedOptions = new ArrayList<>(bg.getAbilityOptions());
+			if (selectedOptions.isEmpty())
 			{
-				List<Ability> options = new ArrayList<>(bg.getAbilityOptions());
-				ability1.setVisible(true);
-				ability1.setSelectedItem(options.get(0));
-				ability2.setVisible(true);
-				ability2.setSelectedItem(options.get(1));
-				ability3.setVisible(true);
-				ability3.setSelectedItem(options.get(2));
-				label.setText("Ability Options: ");
+				ability2.setSelectedIndex(1);
+				ability3.setSelectedIndex(2);
 			}
 			else
 			{
-				ability1.setVisible(false);
-				ability2.setVisible(false);
-				ability3.setVisible(false);
-				label.setText("Ability Options: "
-						+ String.join(", ", bg.getAbilityOptions().stream().map(s -> s.toString()).toList()));
+				ability1.setSelectedItem(selectedOptions.get(0));
+				ability2.setSelectedItem(selectedOptions.get(1));
+				ability3.setSelectedItem(selectedOptions.get(2));
 			}
 		}
 	}

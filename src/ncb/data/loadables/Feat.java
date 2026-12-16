@@ -1,10 +1,16 @@
 package ncb.data.loadables;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
 import org.json.JSONObject;
 
+import ncb.data.AbilityIncrease;
+import ncb.data.Feature;
+import ncb.data.enums.Ability;
 import ncb.data.interfaces.Customizable;
 import ncb.main.CharacterSheet;
 
@@ -70,14 +76,14 @@ public class Feat extends Selectable
 
 	public static List<Feat> getAllLoadedFeats()
 	{
-		return new ArrayList<>(allFeats);
+		return new ArrayList<>(allFeats.stream().filter(f -> !f.isAblIncCopy()).collect(Collectors.toList()));
 	}
 
 	public static List<Feat> getAllValidFeats(CharacterSheet sheet)
 	{
 		List<Feat> filteredFeats = new ArrayList<>();
 
-		for (Feat f : allFeats)
+		for (Feat f : getAllLoadedFeats())
 		{
 			if (f.prereqsMet(sheet))
 			{
@@ -92,7 +98,7 @@ public class Feat extends Selectable
 	{
 		List<Feat> filteredFeats = new ArrayList<>();
 
-		for (Feat f : allFeats)
+		for (Feat f : getAllLoadedFeats())
 		{
 			if (f.featType.equals(featType))
 			{
@@ -107,9 +113,24 @@ public class Feat extends Selectable
 	{
 		List<Feat> filteredFeats = new ArrayList<>();
 
-		for (Feat f : allFeats)
+		for (Feat f : getAllLoadedFeats())
 		{
 			if (f.featType.equals(featType) && f.prereqsMet(sheet))
+			{
+				filteredFeats.add(f);
+			}
+		}
+
+		return filteredFeats;
+	}
+
+	public static List<Feat> getAllValidOriginFeatsWithAblInc(CharacterSheet sheet)
+	{
+		List<Feat> filteredFeats = new ArrayList<>();
+
+		for (Feat f : allFeats)
+		{
+			if (f.getFeatType().equals("Origin") && f.isAblIncCopy() && f.prereqsMet(sheet))
 			{
 				filteredFeats.add(f);
 			}
@@ -163,6 +184,7 @@ public class Feat extends Selectable
 
 	// Configuration
 	private String featType = "";
+	private boolean isAblIncCopy = false;
 
 	public String getFeatType()
 	{
@@ -175,6 +197,11 @@ public class Feat extends Selectable
 		{
 			this.featType = type;
 		});
+	}
+
+	public boolean isAblIncCopy()
+	{
+		return isAblIncCopy;
 	}
 
 	@Override
@@ -194,5 +221,23 @@ public class Feat extends Selectable
 
 		type = "Feat";
 		featType = data.optString("type", "");
+
+		if (featType.equals("Origin"))
+		{
+			// Also create a copy with an ability score increase
+			Feat fCopy = new Feat(this);
+			fCopy.setName(this.getName() + " + Increase");
+			fCopy.addNewFeature("Ability Score Increase");
+			Optional<Feature> feature = fCopy.getFeatures().stream()
+					.filter(f -> f.getName().equals("Ability Score Increase")).findAny();
+			if (feature.isPresent())
+			{
+				feature.get().setAbilityIncreaseOptions(Arrays.asList(Ability.realValues()).stream()
+						.map(a -> new AbilityIncrease(a, 1, 20)).collect(Collectors.toList()));
+			}
+			fCopy.setCustom(false);
+			fCopy.isAblIncCopy = true;
+			allFeats.add(fCopy);
+		}
 	}
 }
