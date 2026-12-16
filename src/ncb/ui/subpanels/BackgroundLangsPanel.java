@@ -50,8 +50,6 @@ public class BackgroundLangsPanel extends JPanel implements ActionListener, List
 		label.putClientProperty(FlatClientProperties.STYLE, "font: bold");
 		c.gridx++;
 
-		// Custom backgrounds have Common and 2 of any languages
-		// TODO Background loading
 		lang1 = UILib.getComboBox(new Language[]
 		{ Language.getByName("Common") }, this);
 		add(lang1, c);
@@ -90,29 +88,29 @@ public class BackgroundLangsPanel extends JPanel implements ActionListener, List
 		Background bg = sheet.getBackground();
 		if (bg != null)
 		{
-			if (bg.getName().equals("Custom"))
+			if (bg.getLanguageSelectionOptions().isEmpty())
 			{
-				List<Language> bgLangs = new ArrayList<>(bg.getLanguagesSelected());
-				lang1.setVisible(true);
-				lang1.setSelectedItem(bgLangs.get(0));
-				lang2.setVisible(true);
-				lang2.setSelectedItem(bgLangs.get(1));
-				lang3.setVisible(true);
-				lang3.setSelectedItem(bgLangs.get(2));
-				label.setText("Languages: ");
+				List<Language> selectedLangs = new ArrayList<>(bg.getLanguagesSelected());
+				if (selectedLangs.isEmpty())
+				{
+					lang1.setSelectedIndex(0);
+					lang2.setSelectedIndex(0);
+					lang3.setSelectedIndex((lang3.getItemCount() > 1 ? 1 : 0));
+				}
+				else
+				{
+					lang1.setSelectedItem(selectedLangs.get(0));
+					lang2.setSelectedItem(selectedLangs.get(1));
+					lang3.setSelectedItem(selectedLangs.get(2));
+				}
 
-				suggestions.setVisible(true);
 				suggestions.setText("<html><i>Suggested Languages: "
 						+ String.join(", ", getLanguageSuggestions(sheet.getSpecies(), bg.getHomeworld())));
 			}
 			else
 			{
-				lang1.setVisible(false);
-				lang2.setVisible(false);
-				lang3.setVisible(false);
-				suggestions.setVisible(false);
-				label.setText("Languages: "
-						+ String.join(", ", bg.getLanguagesSelected().stream().map(s -> s.getName()).toList()));
+				// We don't support backgrounds having set langauges for now, but could by
+				// adding this block
 			}
 		}
 	}

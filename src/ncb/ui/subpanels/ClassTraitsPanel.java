@@ -26,6 +26,7 @@ public class ClassTraitsPanel extends JPanel implements ListensForChanges, HasAs
 	private final CharacterSheet sheet;
 	private final int classIndex;
 
+	private final JLabel desc;
 	private final PrimaryAbilityPanel primaryAbilityPanel;
 	private final JLabel HD;
 	private final JLabel saves;
@@ -49,6 +50,9 @@ public class ClassTraitsPanel extends JPanel implements ListensForChanges, HasAs
 		GridBagConstraints c = UILib.getStandardGBC();
 		c.insets = new Insets(5, 5, 5, 5);
 		PropertyListener.listenForChanges(PropertyListener.CLASS, this);
+
+		desc = UILib.addLabel(this, "", c);
+		c.gridy++;
 
 		primaryAbilityPanel = new PrimaryAbilityPanel(sheet, classIndex);
 		add(primaryAbilityPanel, c);
@@ -94,6 +98,7 @@ public class ClassTraitsPanel extends JPanel implements ListensForChanges, HasAs
 	{
 		if (getAssociatedClass() != null)
 		{
+			desc.setText("<html><i>" + getAssociatedClass().getDesc() + "</i></html>");
 			HD.setText("D" + getAssociatedClass().getHd());
 			saves.setText(
 					String.join(" and ", getAssociatedClass().getSaveProfs().stream().map(a -> a.name()).toList()));

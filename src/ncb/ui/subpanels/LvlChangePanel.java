@@ -44,7 +44,6 @@ public class LvlChangePanel extends CollapsablePanel implements HasAssociatedCla
 
 		// For simplicity we just assume that, if the character is a spellcasting class,
 		// that it got new known spells or can update its old selections.
-		// TODO future - we can probably do this better
 		if (getAssociatedClass().isSpellcaster())
 		{
 			changes.add("New Spell Options");

@@ -6,13 +6,16 @@ import java.awt.event.ActionListener;
 import java.util.List;
 
 import javax.swing.JComboBox;
-import javax.swing.JLabel;
+import javax.swing.JTextPane;
 
 import ncb.data.loadables.Background;
 import ncb.main.CharacterSheet;
+import ncb.main.PropertyListener;
+import ncb.ui.ListensForChanges;
 import ncb.ui.UILib;
 import ncb.ui.UIPanel;
 import ncb.ui.subpanels.BackgroundAbilitiesPanel;
+import ncb.ui.subpanels.BackgroundEquipmentPanel;
 import ncb.ui.subpanels.BackgroundFeatPanel;
 import ncb.ui.subpanels.BackgroundHomeworldPanel;
 import ncb.ui.subpanels.BackgroundLangsPanel;
@@ -20,14 +23,15 @@ import ncb.ui.subpanels.BackgroundSkillsPanel;
 import ncb.ui.subpanels.BackgroundToolsPanel;
 import ncb.ui.subpanels.BackgroundVehiclesPanel;
 
-public class BackgroundPanel extends UIPanel implements ActionListener
+public class BackgroundPanel extends UIPanel implements ActionListener, ListensForChanges
 {
 	private static final long serialVersionUID = -2739120980015488390L;
 
 	private final CharacterSheet sheet;
 
-	private final JComboBox<Background> backgroundName;
+	private final JComboBox<Background> backgroundSel;
 
+	private final JTextPane desc;
 	private final BackgroundSkillsPanel skills;
 	private final BackgroundToolsPanel tools;
 	private final BackgroundVehiclesPanel vehicles;
@@ -35,21 +39,25 @@ public class BackgroundPanel extends UIPanel implements ActionListener
 	private final BackgroundAbilitiesPanel abilities;
 	private final BackgroundHomeworldPanel homeworld;
 	private final BackgroundFeatPanel feat;
-
-	private final JLabel notes = UILib.getLabel("0");
+	private final BackgroundEquipmentPanel equip;
 
 	public BackgroundPanel(CharacterSheet sheet)
 	{
 		this.sheet = sheet;
 
 		GridBagConstraints c = UILib.getStandardGBC();
+		PropertyListener.listenForChanges(PropertyListener.BACKGROUND, this);
 
 		c.gridwidth = 2;
 		List<Background> allBg = Background.getAllBackgrounds();
-		allBg.add(Background.getCustom()); // TODO Background Loading
-		backgroundName = UILib.getComboBox(allBg.toArray(new Background[0]), this);
-		UILib.addLabeledComponent(this, "Background: ", backgroundName, c);
+		backgroundSel = UILib.getComboBox(allBg.toArray(new Background[0]), this);
+		UILib.addLabeledComponent(this, "Background: ", backgroundSel, c);
 		c.gridy++;
+
+		c.weighty = 1;
+		desc = UILib.addTextDisplay(this, "", c);
+		c.gridy++;
+		c.weighty = 0;
 
 		skills = new BackgroundSkillsPanel(sheet);
 		add(skills, c);
@@ -73,7 +81,8 @@ public class BackgroundPanel extends UIPanel implements ActionListener
 		add(abilities, c);
 		c.gridy++;
 
-		UILib.addLabeledComponent(this, "Notes: ", notes, c);
+		equip = new BackgroundEquipmentPanel(sheet);
+		add(equip, c);
 		c.gridy++;
 
 		c.gridwidth = 1;
@@ -86,18 +95,26 @@ public class BackgroundPanel extends UIPanel implements ActionListener
 		feat = new BackgroundFeatPanel(sheet);
 		add(feat, c);
 
-		backgroundName.setSelectedIndex(0);
+		backgroundSel.setSelectedIndex(0);
 	}
 
 	@Override
 	public void actionPerformed(ActionEvent e)
 	{
-		if (e.getSource().equals(backgroundName))
+		if (e.getSource().equals(backgroundSel))
 		{
-			Background selectedBackground = (Background) backgroundName.getSelectedItem();
+			Background selectedBackground = (Background) backgroundSel.getSelectedItem();
 			sheet.setBackground(selectedBackground);
+			desc.setText(selectedBackground.getDesc());
+		}
+	}
 
-			notes.setText("" + selectedBackground.getNotes());
+	@Override
+	public void updateProperty(String prop)
+	{
+		if (prop.equals(PropertyListener.BACKGROUND))
+		{
+			backgroundSel.setSelectedItem(sheet.getBackground());
 		}
 	}
 }

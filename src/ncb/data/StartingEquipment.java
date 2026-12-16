@@ -5,7 +5,7 @@ import org.json.JSONObject;
 import ncb.data.interfaces.Customizable;
 import ncb.data.interfaces.HasConfig;
 
-public class ClassEquipment implements HasConfig
+public class StartingEquipment implements HasConfig
 {
 	private Customizable parent;
 
@@ -78,6 +78,7 @@ public class ClassEquipment implements HasConfig
 		if (o == null || getClass() != o.getClass())
 			return false;
 
-		return getItems().equals(((ClassEquipment) o).getItems()) && getNotes() == ((ClassEquipment) o).getNotes();
+		return getItems().equals(((StartingEquipment) o).getItems())
+				&& getNotes() == ((StartingEquipment) o).getNotes();
 	}
 }

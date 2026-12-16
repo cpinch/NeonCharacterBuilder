@@ -1,14 +1,13 @@
 package ncb.data.loadables;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 import org.json.JSONObject;
 
 import ncb.data.Feature;
+import ncb.data.StartingEquipment;
 import ncb.data.enums.Ability;
-import ncb.data.enums.Skill;
 import ncb.data.interfaces.Customizable;
 import ncb.main.PropertyListener;
 
@@ -57,6 +56,24 @@ public class Background extends Feature
 		allBackgrounds.add(newBg);
 	}
 
+	public String getEquipmentItems()
+	{
+		if (equipment.isEmpty())
+		{
+			return "";
+		}
+		return equipment.get(selectedEquipmentIndex).getItems();
+	}
+
+	public int getEquipmentNotes()
+	{
+		if (equipment.isEmpty())
+		{
+			return 0;
+		}
+		return equipment.get(selectedEquipmentIndex).getNotes();
+	}
+
 	public boolean isSpellcaster()
 	{
 		return !getAll(Feature::getSpellsGranted).isEmpty();
@@ -70,47 +87,61 @@ public class Background extends Feature
 		return new ArrayList<>(allBackgrounds);
 	}
 
+	public static Background getByName(String name)
+	{
+		for (Background bg : allBackgrounds)
+		{
+			if (bg.getName().equals(name))
+			{
+				return bg;
+			}
+		}
+
+		System.err.println("Unknown background " + name);
+		return null;
+	}
+
+	public static Background addNewBackground(String name)
+	{
+		Background b = new Background();
+		b.setName(name);
+		allBackgrounds.add(b);
+		return b;
+	}
+
 	public static void sortAll()
 	{
 		allBackgrounds.sort((a, b) -> a.getName().compareTo(b.getName()));
 	}
 
-	public static Background getCustom()
-	{
-		// TODO Background loading
-		Background bg = new Background();
-		bg.setName("Custom");
-		bg.notes = 2500;
-		bg.setSkillSelectionOptions(Arrays.asList(Skill.realValues()));
-		bg.setSkillsSelected(List.of(Skill.Acrobatics, Skill.Animal_Handling, Skill.Computers));
-		bg.setSkillSelectionCount(3);
-		bg.setToolProfs(List.of("1 Tool Proficiency"));
-		bg.setVehicleProfs(List.of("2 Vehicle Proficiencies"));
-		List<Language> allLangs = Language.getAllLanguages();
-		bg.setLanguageSelectionOptions(List.of("Any"));
-		bg.setLanguageSelectionCount(3);
-		bg.setLanguagesSelected(List.of(allLangs.get(0), allLangs.size() > 1 ? allLangs.get(1) : allLangs.get(0),
-				allLangs.size() > 2 ? allLangs.get(2) : allLangs.get(0)));
-		bg.setAbilityOptions(List.of(Ability.Str, Ability.Dex, Ability.Con));
-		bg.homeworld = Homeworld.getByName("Adonia");
-		bg.setFeatTraitName("Origin");
-		bg.setCustom(false);
-		return bg;
-	}
-
 	// Configuration
-	private int notes = 0;
+	private String desc;
+	private final List<StartingEquipment> equipment = new ArrayList<>();
 
-	public int getNotes()
+	public String getDesc()
 	{
-		return notes;
+		return desc;
 	}
 
-	public void setNotes(int notes)
+	public void setDesc(String desc)
 	{
-		this.updateConfig(this.notes, notes, (v) ->
+		updateConfig(this.desc, desc, (v) ->
 		{
-			this.notes = v;
+			this.desc = v;
+		});
+	}
+
+	public List<StartingEquipment> getEquipmentOptions()
+	{
+		return new ArrayList<>(equipment);
+	}
+
+	public void setEquipmentOptions(List<StartingEquipment> equipment)
+	{
+		updateConfig(this.equipment, equipment, (v) ->
+		{
+			this.equipment.clear();
+			this.equipment.addAll(v);
 		});
 	}
 
@@ -119,7 +150,8 @@ public class Background extends Feature
 	{
 		JSONObject json = super.saveConfig();
 
-		json = putInt(json, "notes", notes);
+		json = putStr(json, "desc", desc);
+		json = putObjList(json, "equipment", equipment.stream().map(e -> e.saveConfig()).toList());
 
 		return json;
 	}
@@ -129,12 +161,19 @@ public class Background extends Feature
 	{
 		super.loadConfig(data);
 
-		notes = data.optInt("notes", 0);
+		desc = data.optString("desc", "");
+		getObjList(data, "equipment").forEach(e ->
+		{
+			StartingEquipment eq = new StartingEquipment();
+			eq.loadConfig(e);
+			equipment.add(eq);
+		});
 	}
 
 	// State
 	private final List<Ability> abilityOptions = new ArrayList<>();
 	private Homeworld homeworld;
+	private int selectedEquipmentIndex = 0;
 
 	public List<Ability> getAbilityOptions()
 	{
@@ -163,6 +202,19 @@ public class Background extends Feature
 		}, PropertyListener.HOMEWORLD);
 	}
 
+	public int getSelectedEquipmentIndex()
+	{
+		return selectedEquipmentIndex;
+	}
+
+	public void setSelectedEquipmentIndex(int i)
+	{
+		updateWithAlert(selectedEquipmentIndex, i, (v) ->
+		{
+			this.selectedEquipmentIndex = i;
+		}, PropertyListener.EQUIPMENT);
+	}
+
 	@Override
 	public JSONObject saveState()
 	{
@@ -170,6 +222,7 @@ public class Background extends Feature
 
 		json = putList(json, "abilityOptions", abilityOptions.stream().map(a -> a.toString()).toList());
 		json = putStr(json, "homeworld", homeworld.getName());
+		json = putInt(json, "selectedEquipmentIndex", selectedEquipmentIndex);
 
 		return json;
 	}
@@ -181,5 +234,6 @@ public class Background extends Feature
 
 		setAbilityOptions(getList(data, "abilityOptions").stream().map(a -> Ability.valueOf(a)).toList());
 		setHomeworld(Homeworld.getByName(data.getString("homeworld")));
+		setSelectedEquipmentIndex(data.optInt("selectedEquipmentIndex", 0));
 	}
 }

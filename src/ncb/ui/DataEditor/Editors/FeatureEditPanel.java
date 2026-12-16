@@ -46,9 +46,10 @@ public class FeatureEditPanel extends EditPanel implements ActionListener
 			OPT_G_ARMOR = "Gives Armor Train", OPT_G_LANGS = "Gives Languages", OPT_C_LANGS = "Choose Languages",
 			OPT_G_RES = "Gives Resistances", OPT_R_BY_H = "Gives Resistances Based on Homeworld Traits",
 			OPT_C_RES = "Choose Resistances", OPT_C_EXP = "Choose Skill Expertise", OPT_G_TOOLS = "Gives Tool Profs",
-			OPT_G_WEPS = "Gives Weapon Profs", OPT_ABL_AC = "Sets AC Abilities",
+			OPT_G_VEHS = "Gives Vehicle Profs", OPT_G_WEPS = "Gives Weapon Profs", OPT_ABL_AC = "Sets AC Abilities",
 			OPT_ABL_SKILLS = "Adds Extra Ability to Skills", OPT_SPD = "Increase Speed", OPT_HP_1 = "+HP Lvl 1 Only",
-			OPT_HP_LVL = "+HP/Level", OPT_FEAT = "Choose Feat", OPT_SEL = "Choose Selectable",
+			OPT_HP_LVL = "+HP/Level", OPT_FEAT = "Choose Feat", OPT_S_FEAT = "Choose Specific Feat",
+			OPT_ABL_INC = "Choose Ability Score Improvement Feat", OPT_SEL = "Choose Selectable",
 			OPT_NOTES = "Puts Notes on Sheet", OPT_HALFPROF_ALL = "Gives Half Proficiency to all non-Proficient Skills",
 			OPT_PROF_INIT = "Gives Proficiency to Initiative", OPT_ABL_INIT = "Use other Abilities for Initiative",
 			OPT_C_SKILL_ABL_TO = "Choose Skill Prof and get extra Ability to it.",
@@ -58,9 +59,9 @@ public class FeatureEditPanel extends EditPanel implements ActionListener
 
 	private static final List<String> options = List.of(OPT_TEXT, OPT_G_SKILLS, OPT_C_SKILLS, OPT_G_SAVES, OPT_G_SPELLS,
 			OPT_C_SPELLS, OPT_C_S_SPELLS, OPT_G_ARMOR, OPT_G_LANGS, OPT_C_LANGS, OPT_G_RES, OPT_R_BY_H, OPT_C_RES,
-			OPT_G_EXP, OPT_C_EXP, OPT_G_TOOLS, OPT_G_WEPS, OPT_ABL_AC, OPT_ABL_SKILLS, OPT_SPD, OPT_HP_1, OPT_HP_LVL,
-			OPT_HALFPROF_ALL, OPT_PROF_INIT, OPT_ABL_INIT, OPT_C_SKILL_ABL_TO, OPT_G_SKILL_EXP, OPT_FEAT, OPT_SEL,
-			OPT_G_ABL, OPT_C_ABL, OPT_NOTES, OPT_E_SL);
+			OPT_G_EXP, OPT_C_EXP, OPT_G_TOOLS, OPT_G_VEHS, OPT_G_WEPS, OPT_ABL_AC, OPT_ABL_SKILLS, OPT_SPD, OPT_HP_1,
+			OPT_HP_LVL, OPT_HALFPROF_ALL, OPT_PROF_INIT, OPT_ABL_INIT, OPT_C_SKILL_ABL_TO, OPT_G_SKILL_EXP, OPT_FEAT,
+			OPT_S_FEAT, OPT_ABL_INC, OPT_SEL, OPT_G_ABL, OPT_C_ABL, OPT_NOTES, OPT_E_SL);
 
 	private final JComboBox<String> optionSel = new JComboBox<>(options.toArray(new String[0]));
 	private final JButton add = new JButton("Add Feature");
@@ -85,6 +86,11 @@ public class FeatureEditPanel extends EditPanel implements ActionListener
 	private final JPanel upgradesPanel = new NoHorizontalScrollPanel();
 
 	public FeatureEditPanel(Feature f, boolean startCollapsed, ActionListener delListener)
+	{
+		this(f, startCollapsed, delListener, true);
+	}
+
+	public FeatureEditPanel(Feature f, boolean startCollapsed, ActionListener delListener, boolean showUpgrades)
 	{
 		super(startCollapsed);
 
@@ -148,6 +154,9 @@ public class FeatureEditPanel extends EditPanel implements ActionListener
 
 		addLabeledLinkedTextField(collapse.bodyPanel, OPT_G_TOOLS, c, () -> getToolProfs(), (s) -> updateToolProfs(s));
 
+		addLabeledLinkedTextField(collapse.bodyPanel, OPT_G_VEHS, c, () -> getVehicleProfs(),
+				(s) -> updateVehicleProfs(s));
+
 		addLabeledLinkedTextField(collapse.bodyPanel, OPT_G_WEPS, c, () -> getWeaponProfs(),
 				(s) -> updateWeaponProfs(s));
 
@@ -175,6 +184,11 @@ public class FeatureEditPanel extends EditPanel implements ActionListener
 
 		addLabeledLinkedTextField(collapse.bodyPanel, OPT_FEAT, c, () -> getFeatTrait(), (s) -> updateFeatTrait(s));
 
+		addLabeledLinkedTextField(collapse.bodyPanel, OPT_S_FEAT, c, () -> getSpecificFeats(),
+				(s) -> updateSpecificFeats(s));
+
+		addLabeledLinkedCheckbox(collapse.bodyPanel, OPT_ABL_INC, c, () -> getAblInc(), (b) -> updateAblInc(b));
+
 		addLabeledLinkedTextField(collapse.bodyPanel, OPT_SEL, c, () -> getSelectableType(),
 				(s) -> updateSelectableType(s));
 
@@ -201,7 +215,7 @@ public class FeatureEditPanel extends EditPanel implements ActionListener
 		addLabeledLinkedTextArea(collapse.bodyPanel, OPT_NOTES, 4, c, () -> getSheetNotes(),
 				(s) -> updateSheetNotes(s));
 
-		if (!f.isCopy())
+		if (!f.isCopy() && showUpgrades)
 		{
 			int oldy = c.gridy;
 			c.gridy = 100;
@@ -621,6 +635,16 @@ public class FeatureEditPanel extends EditPanel implements ActionListener
 		f.setToolProfs(Arrays.asList(s.split(",")).stream().map(s2 -> s2.trim()).toList());
 	}
 
+	private String getVehicleProfs()
+	{
+		return String.join(", ", f.getVehicleProfs().stream().map(s -> s.toString()).toList());
+	}
+
+	private void updateVehicleProfs(String s)
+	{
+		f.setVehicleProfs(Arrays.asList(s.split(",")).stream().map(s2 -> s2.trim()).toList());
+	}
+
 	private String getWeaponProfs()
 	{
 		return String.join(", ", f.getWeaponProfs().stream().map(s -> s.toString()).toList());
@@ -757,6 +781,26 @@ public class FeatureEditPanel extends EditPanel implements ActionListener
 		{
 			f.setFeatTraitName(s.trim());
 		}
+	}
+
+	private String getSpecificFeats()
+	{
+		return String.join(", ", f.getSpecificFeatNames());
+	}
+
+	private void updateSpecificFeats(String s)
+	{
+		f.setSpecificFeats(parseFeats(s.split(",")));
+	}
+
+	private boolean getAblInc()
+	{
+		return f.isAbilityScoreIncrease();
+	}
+
+	private void updateAblInc(boolean b)
+	{
+		f.setIsAbilityScoreIncrease(b);
 	}
 
 	private String getSelectableType()

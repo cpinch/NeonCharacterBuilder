@@ -21,7 +21,7 @@ public class EquipmentSelectionPanel extends JPanel implements ActionListener, L
 	private static final long serialVersionUID = -1513890001811947077L;
 
 	private char[] letters =
-	{ 'A', 'B', 'C' };
+	{ 'A', 'B', 'C', 'D' };
 
 	private final CharacterSheet sheet;
 	private final int classIndex;
