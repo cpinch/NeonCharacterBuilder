@@ -9,6 +9,7 @@ import org.json.JSONObject;
 
 import ncb.data.enums.Ability;
 import ncb.data.enums.ArmorTraining;
+import ncb.data.enums.VehicleSelectionType;
 import ncb.data.loadables.Homeworld;
 import ncb.data.loadables.Selectable;
 import ncb.data.loadables.Spell;
@@ -122,6 +123,15 @@ public interface HasConfig extends Customizable, SavesLoadsJson
 	default void updateConfig(Integer[] o, Integer[] n, Consumer<Integer[]> setter)
 	{
 		if (!Arrays.equals(o, n))
+		{
+			setter.accept(n);
+			setCustom(true);
+		}
+	}
+
+	default void updateConfig(VehicleSelectionType o, VehicleSelectionType n, Consumer<VehicleSelectionType> setter)
+	{
+		if ((o == null && n != null) || (o != null && n == null) || (o != n && !o.toString().equals(n.toString())))
 		{
 			setter.accept(n);
 			setCustom(true);

@@ -13,7 +13,7 @@ public class DataFtSelector extends SelectorPanel
 {
 	private static final long serialVersionUID = 7716882898063441557L;
 
-	FeatEditPanel ftp = new FeatEditPanel();
+	private final FeatEditPanel ftp = new FeatEditPanel();
 
 	public DataFtSelector()
 	{

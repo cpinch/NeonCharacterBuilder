@@ -221,7 +221,10 @@ public class Background extends Feature
 		JSONObject json = super.saveState();
 
 		json = putList(json, "abilityOptions", abilityOptions.stream().map(a -> a.toString()).toList());
-		json = putStr(json, "homeworld", homeworld.getName());
+		if (homeworld != null)
+		{
+			json = putStr(json, "homeworld", homeworld.getName());
+		}
 		json = putInt(json, "selectedEquipmentIndex", selectedEquipmentIndex);
 
 		return json;
@@ -233,7 +236,11 @@ public class Background extends Feature
 		super.loadState(data);
 
 		setAbilityOptions(getList(data, "abilityOptions").stream().map(a -> Ability.valueOf(a)).toList());
-		setHomeworld(Homeworld.getByName(data.getString("homeworld")));
+		String homeworldName = data.optString("homeworld", "");
+		if (homeworldName != null)
+		{
+			setHomeworld(Homeworld.getByName(homeworldName));
+		}
 		setSelectedEquipmentIndex(data.optInt("selectedEquipmentIndex", 0));
 	}
 }

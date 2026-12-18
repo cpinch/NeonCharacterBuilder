@@ -30,6 +30,7 @@ import ncb.data.SpellChoice;
 import ncb.data.enums.Ability;
 import ncb.data.enums.DamageType;
 import ncb.data.enums.Skill;
+import ncb.data.enums.VehicleSelectionType;
 import ncb.data.interfaces.Customizable;
 import ncb.data.loadables.SpellList;
 import ncb.ui.NoHorizontalScrollPanel;
@@ -46,7 +47,7 @@ public class FeatureEditPanel extends EditPanel implements ActionListener
 			OPT_G_ARMOR = "Gives Armor Train", OPT_G_LANGS = "Gives Languages", OPT_C_LANGS = "Choose Languages",
 			OPT_G_RES = "Gives Resistances", OPT_R_BY_H = "Gives Resistances Based on Homeworld Traits",
 			OPT_C_RES = "Choose Resistances", OPT_C_EXP = "Choose Skill Expertise", OPT_G_TOOLS = "Gives Tool Profs",
-			OPT_G_VEHS = "Gives Vehicle Profs", OPT_G_WEPS = "Gives Weapon Profs", OPT_ABL_AC = "Sets AC Abilities",
+			OPT_G_VEHS = "Choose Vehicle Prof", OPT_G_WEPS = "Gives Weapon Profs", OPT_ABL_AC = "Sets AC Abilities",
 			OPT_ABL_SKILLS = "Adds Extra Ability to Skills", OPT_SPD = "Increase Speed", OPT_HP_1 = "+HP Lvl 1 Only",
 			OPT_HP_LVL = "+HP/Level", OPT_FEAT = "Choose Feat", OPT_S_FEAT = "Choose Specific Feat",
 			OPT_ABL_INC = "Choose Ability Score Improvement Feat", OPT_SEL = "Choose Selectable",
@@ -154,8 +155,9 @@ public class FeatureEditPanel extends EditPanel implements ActionListener
 
 		addLabeledLinkedTextField(collapse.bodyPanel, OPT_G_TOOLS, c, () -> getToolProfs(), (s) -> updateToolProfs(s));
 
-		addLabeledLinkedTextField(collapse.bodyPanel, OPT_G_VEHS, c, () -> getVehicleProfs(),
-				(s) -> updateVehicleProfs(s));
+		addLabeledLinkedRadioButtons(collapse.bodyPanel, OPT_G_VEHS, c,
+				Arrays.asList(VehicleSelectionType.values()).stream().map(v -> v.toString()).toList(),
+				() -> getVehSelType(), (s) -> updateVehSelType(s));
 
 		addLabeledLinkedTextField(collapse.bodyPanel, OPT_G_WEPS, c, () -> getWeaponProfs(),
 				(s) -> updateWeaponProfs(s));
@@ -349,6 +351,22 @@ public class FeatureEditPanel extends EditPanel implements ActionListener
 		}
 
 		linkedProperties.add(UILib.addLabeledLinkedCheckbox(panel, label + ": ", c, getter, setter));
+	}
+
+	private void addLabeledLinkedRadioButtons(JComponent parent, String label, GridBagConstraints c,
+			List<String> options, Supplier<String> getter, Consumer<String> setter)
+	{
+		JPanel panel = new NoHorizontalScrollPanel();
+		panel.setLayout(new GridBagLayout());
+		panel.setBorder(BorderFactory.createEtchedBorder());
+		optionPanels.put(label, panel);
+		if (!getter.get().isBlank() && !getter.get().equals("None"))
+		{
+			parent.add(panel, c);
+			c.gridy++;
+		}
+
+		linkedProperties.addAll(UILib.addLabeledLinkedRadioButtons(panel, label + ": ", c, options, getter, setter));
 	}
 
 	@Override
@@ -621,8 +639,7 @@ public class FeatureEditPanel extends EditPanel implements ActionListener
 
 	private void updateResOptions(String s)
 	{
-		List<DamageType> res = parseDamageTypes(s.split(","));
-		f.setResistanceOptions(res);
+		f.setResistanceOptions(parseDamageTypes(s.split(",")));
 	}
 
 	private String getToolProfs()
@@ -635,14 +652,14 @@ public class FeatureEditPanel extends EditPanel implements ActionListener
 		f.setToolProfs(Arrays.asList(s.split(",")).stream().map(s2 -> s2.trim()).toList());
 	}
 
-	private String getVehicleProfs()
+	private String getVehSelType()
 	{
-		return String.join(", ", f.getVehicleProfs().stream().map(s -> s.toString()).toList());
+		return f.getVehicleSelectionType().toString();
 	}
 
-	private void updateVehicleProfs(String s)
+	private void updateVehSelType(String type)
 	{
-		f.setVehicleProfs(Arrays.asList(s.split(",")).stream().map(s2 -> s2.trim()).toList());
+		f.setVehicleSelectionType(VehicleSelectionType.fromString(type));
 	}
 
 	private String getWeaponProfs()

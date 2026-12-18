@@ -23,10 +23,12 @@ import ncb.data.enums.Ability;
 import ncb.data.enums.ArmorTraining;
 import ncb.data.enums.DamageType;
 import ncb.data.enums.Skill;
+import ncb.data.enums.VehicleSelectionType;
 import ncb.data.loadables.Feat;
 import ncb.data.loadables.Language;
 import ncb.data.loadables.Selectable;
 import ncb.data.loadables.Spell;
+import ncb.data.loadables.VehicleClass;
 import ncb.main.CharacterSheet;
 import ncb.main.PropertyListener;
 import ncb.ui.CollapsablePanel;
@@ -52,6 +54,7 @@ public class FeaturePanel extends CollapsablePanel implements ActionListener, Li
 	private JLabel resLabel;
 	private JComboBox<Skill> skillWAbilityOptions;
 	private JComboBox<AbilityIncrease> ablIncOptions;
+	private JComboBox<VehicleClass> vehicleOptions;
 
 	public FeaturePanel(CharacterSheet sheet, Feature feature, boolean startCollapsed)
 	{
@@ -116,13 +119,6 @@ public class FeaturePanel extends CollapsablePanel implements ActionListener, Li
 		{
 			UILib.addLabel(bodyPanel,
 					"<html>Grants Weapon Proficiencies: <i>" + String.join(", ", weps) + "</i></html>", c);
-			c.gridy++;
-		}
-		List<String> vehs = feature.getVehicleProfs();
-		if (!vehs.isEmpty())
-		{
-			UILib.addLabel(bodyPanel,
-					"<html>Grants Vehicle Proficiencies: <i>" + String.join(", ", vehs) + "</i></html>", c);
 			c.gridy++;
 		}
 		List<String> tools = feature.getToolProfs();
@@ -385,6 +381,21 @@ public class FeaturePanel extends CollapsablePanel implements ActionListener, Li
 				ablIncOptions.setSelectedItem(feature.getAbilityIncreasesSelected().get(0));
 			}
 		}
+		VehicleSelectionType vehSelType = feature.getVehicleSelectionType();
+		if (vehSelType != VehicleSelectionType.NONE)
+		{
+			vehicleOptions = UILib.getComboBox(vehSelType.getValidVehicleClasses().toArray(new VehicleClass[0]), this);
+			UILib.addLabeledComponent(bodyPanel, "Vehicle Prof: ", vehicleOptions, c);
+			c.gridy++;
+			if (feature.getVehicleProfsSelected().isEmpty() || feature.getVehicleProfsSelected().get(0) == null)
+			{
+				vehicleOptions.setSelectedIndex(0);
+			}
+			else
+			{
+				vehicleOptions.setSelectedItem(feature.getVehicleProfsSelected().get(0));
+			}
+		}
 	}
 
 	@Override
@@ -432,6 +443,10 @@ public class FeaturePanel extends CollapsablePanel implements ActionListener, Li
 		else if (e.getSource().equals(resistanceOptions))
 		{
 			feature.setResistancesSelected(List.of((DamageType) resistanceOptions.getSelectedItem()));
+		}
+		else if (e.getSource().equals(vehicleOptions))
+		{
+			feature.setVehicleProfsSelected(List.of((VehicleClass) vehicleOptions.getSelectedItem()));
 		}
 		else if (e.getSource().equals(selectableOptions))
 		{

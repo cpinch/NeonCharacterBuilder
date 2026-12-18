@@ -13,7 +13,7 @@ public class DataSlSelector extends SelectorPanel
 {
 	private static final long serialVersionUID = -1528315131040659293L;
 
-	SpellListEditPanel slp = new SpellListEditPanel();
+	private final SpellListEditPanel slp = new SpellListEditPanel();
 
 	public DataSlSelector()
 	{

@@ -13,7 +13,7 @@ public class DataSpeSelector extends SelectorPanel
 {
 	private static final long serialVersionUID = -2703988813733746384L;
 
-	SpeciesEditPanel spp = new SpeciesEditPanel();
+	private final SpeciesEditPanel spp = new SpeciesEditPanel();
 
 	public DataSpeSelector()
 	{

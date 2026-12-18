@@ -746,17 +746,6 @@ public class CharacterClass extends Feature
 	}
 
 	@Override
-	public List<String> getVehicleProfs()
-	{
-		if (multiclass)
-		{
-			// Special for multiclassed
-			return multiclassFeatures.getVehicleProfs();
-		}
-		return super.getVehicleProfs();
-	}
-
-	@Override
 	public List<ArmorTraining> getArmorProfs()
 	{
 		if (multiclass)

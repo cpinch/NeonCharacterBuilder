@@ -13,7 +13,7 @@ public class DataLgSelector extends SelectorPanel
 {
 	private static final long serialVersionUID = 6901896521242199526L;
 
-	LanguageEditPanel lwp = new LanguageEditPanel();
+	private final LanguageEditPanel lwp = new LanguageEditPanel();
 
 	public DataLgSelector()
 	{

@@ -13,7 +13,7 @@ public class DataClsSelector extends SelectorPanel
 {
 	private static final long serialVersionUID = 5331577565314781141L;
 
-	ClassEditPanel cpp = new ClassEditPanel();
+	private final ClassEditPanel cpp = new ClassEditPanel();
 
 	public DataClsSelector()
 	{

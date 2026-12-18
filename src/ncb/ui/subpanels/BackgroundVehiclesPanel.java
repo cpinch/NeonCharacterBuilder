@@ -1,27 +1,34 @@
 package ncb.ui.subpanels;
 
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.util.List;
+
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
+import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import javax.swing.JTextField;
 
 import com.formdev.flatlaf.FlatClientProperties;
 
 import ncb.data.loadables.Background;
+import ncb.data.loadables.VehicleClass;
 import ncb.main.CharacterSheet;
 import ncb.main.PropertyListener;
 import ncb.ui.ListensForChanges;
 import ncb.ui.UILib;
 
-public class BackgroundVehiclesPanel extends JPanel implements ListensForChanges
+public class BackgroundVehiclesPanel extends JPanel implements ListensForChanges, ActionListener
 {
 	private static final long serialVersionUID = -2739120980015488390L;
 
 	private final CharacterSheet sheet;
 
-	private final JTextField text;
-	private final JLabel label;
+	private final JComboBox<VehicleClass> prof1 = new JComboBox<>(
+			VehicleClass.getAllVehicleClasses().toArray(new VehicleClass[0]));
+	private final JComboBox<VehicleClass> prof2 = new JComboBox<>(
+			VehicleClass.getAllVehicleClasses().toArray(new VehicleClass[0]));
 
 	public BackgroundVehiclesPanel(CharacterSheet sheet)
 	{
@@ -31,14 +38,30 @@ public class BackgroundVehiclesPanel extends JPanel implements ListensForChanges
 		setOpaque(false);
 		PropertyListener.listenForChanges(PropertyListener.BACKGROUND, this);
 
-		label = UILib.addLabel(this, "Vehicle Proficiencies: ");
+		JLabel label = UILib.addLabel(this, "Vehicle Proficiencies: ");
 		label.putClientProperty(FlatClientProperties.STYLE, "font: bold");
 
-		text = UILib.getTextField();
-		add(text);
-		text.setEditable(false);
+		prof1.addActionListener(this);
+		add(prof1);
+		prof2.addActionListener(this);
+		add(prof2);
 
 		updateProperty(PropertyListener.BACKGROUND);
+	}
+
+	@Override
+	public void actionPerformed(ActionEvent e)
+	{
+		Background bg = sheet.getBackground();
+		if (bg != null)
+		{
+			if (e.getSource().equals(prof1) || e.getSource().equals(prof2))
+			{
+				bg.setVehicleProfsSelected(
+						List.of(((VehicleClass) prof1.getSelectedItem()), ((VehicleClass) prof2.getSelectedItem())));
+
+			}
+		}
 	}
 
 	@Override
@@ -47,14 +70,32 @@ public class BackgroundVehiclesPanel extends JPanel implements ListensForChanges
 		Background bg = sheet.getBackground();
 		if (bg != null)
 		{
-			if (bg.getVehicleProfs().isEmpty())
+			List<VehicleClass> vehProfs = bg.getVehicleProfsSelected();
+			if (vehProfs.size() >= 2)
 			{
-				text.setText("2 Vehicle Proficiencies");
+				prof2.removeActionListener(this);
+				prof2.setSelectedItem(vehProfs.get(1));
+				prof2.addActionListener(this);
 			}
 			else
 			{
-				text.setText(String.join(", ", bg.getVehicleProfs()));
+				prof2.setSelectedIndex(0);
 			}
+			if (!vehProfs.isEmpty())
+			{
+				prof1.removeActionListener(this);
+				prof1.setSelectedItem(vehProfs.get(0));
+				prof1.addActionListener(this);
+			}
+			else
+			{
+				prof1.setSelectedIndex(0);
+			}
+		}
+		else
+		{
+			prof1.setSelectedIndex(0);
+			prof2.setSelectedIndex(0);
 		}
 	}
 }

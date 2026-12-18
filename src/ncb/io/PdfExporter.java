@@ -165,7 +165,10 @@ public class PdfExporter
 			fillField(acroForm, SUBCLASS_F, String.join("/", subclassNames));
 		}
 		fillField(acroForm, SPECIES_F, c.getSpecies().getName());
-		fillField(acroForm, HOMEWORLD_F, c.getBackground().getHomeworld().getName());
+		if (c.getBackground() != null && c.getBackground().getHomeworld() != null)
+		{
+			fillField(acroForm, HOMEWORLD_F, c.getBackground().getHomeworld().getName());
+		}
 		fillField(acroForm, LEVEL_F, c.getLevel());
 
 		if (!editing)
@@ -237,7 +240,7 @@ public class PdfExporter
 		{
 			List<LeveledText> wepStrs = c.getAllWeaponProfTexts();
 			List<LeveledText> toolStrs = c.getAllToolProfTexts();
-			List<LeveledText> vehStrs = c.getAllVehicleProfTexts();
+			List<LeveledText> vehStrs = c.getAllVehicleProfsSelectedTexts();
 			appendNew(acroForm, WPROFS_F, wepStrs, ", ");
 			appendNew(acroForm, TPROFS_F, toolStrs, ", ");
 			appendNew(acroForm, VPROFS_F, vehStrs, ", ");
@@ -246,7 +249,7 @@ public class PdfExporter
 		{
 			List<String> wepStrs = c.getAllWeaponProfs();
 			List<String> toolStrs = c.getAllToolProfs();
-			List<String> vehStrs = c.getAllVehicleProfs();
+			List<String> vehStrs = c.getAllVehicleProfsSelected().stream().map(v -> v.getName()).toList();
 			fillField(acroForm, WPROFS_F, String.join(", ", wepStrs));
 			fillField(acroForm, TPROFS_F, String.join(", ", toolStrs));
 			fillField(acroForm, VPROFS_F, String.join(", ", vehStrs));
