@@ -19,7 +19,7 @@ public class DataSelSelector extends SelectorPanel
 {
 	private static final long serialVersionUID = 7716882898063441557L;
 
-	SelectableEditPanel stp = new SelectableEditPanel();
+	private final SelectableEditPanel stp = new SelectableEditPanel();
 
 	public DataSelSelector()
 	{

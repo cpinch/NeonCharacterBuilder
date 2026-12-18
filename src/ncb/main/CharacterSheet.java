@@ -31,6 +31,7 @@ import ncb.data.loadables.Homeworld;
 import ncb.data.loadables.Language;
 import ncb.data.loadables.Species;
 import ncb.data.loadables.Spell;
+import ncb.data.loadables.VehicleClass;
 import ncb.io.JsonDataLoader;
 
 public class CharacterSheet implements AlertsChanges, GetAll, HasState
@@ -395,14 +396,14 @@ public class CharacterSheet implements AlertsChanges, GetAll, HasState
 		return getAll(Feature::getToolProfTexts);
 	}
 
-	public List<String> getAllVehicleProfs()
+	public List<VehicleClass> getAllVehicleProfsSelected()
 	{
-		return getAll(Feature::getVehicleProfs);
+		return getAll(Feature::getVehicleProfsSelected);
 	}
 
-	public List<LeveledText> getAllVehicleProfTexts()
+	public List<LeveledText> getAllVehicleProfsSelectedTexts()
 	{
-		return getAll(Feature::getVehicleProfTexts);
+		return getAll(Feature::getVehicleProfsSelectedTexts);
 	}
 
 	public List<ArmorTraining> getAllArmorProfs()

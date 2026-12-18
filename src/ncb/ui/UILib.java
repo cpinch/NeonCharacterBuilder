@@ -7,6 +7,7 @@ import java.awt.event.ActionListener;
 import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
 import java.awt.event.FocusListener;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
@@ -16,6 +17,7 @@ import java.util.function.Supplier;
 
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
+import javax.swing.ButtonGroup;
 import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
 import javax.swing.JComponent;
@@ -41,6 +43,7 @@ import com.formdev.flatlaf.FlatClientProperties;
 
 import ncb.ui.DataEditor.PropertyLinkedCheckbox;
 import ncb.ui.DataEditor.PropertyLinkedComboBox;
+import ncb.ui.DataEditor.PropertyLinkedRadioButton;
 import ncb.ui.DataEditor.PropertyLinkedSpinner;
 import ncb.ui.DataEditor.PropertyLinkedTextArea;
 import ncb.ui.DataEditor.PropertyLinkedTextField;
@@ -313,8 +316,8 @@ public class UILib
 
 	public static PropertyLinkedCheckbox getLinkedCheckbox(BooleanSupplier getter, BooleanConsumer setter)
 	{
-		PropertyLinkedCheckbox textArea = new PropertyLinkedCheckbox(getter, setter);
-		return textArea;
+		PropertyLinkedCheckbox chk = new PropertyLinkedCheckbox(getter, setter);
+		return chk;
 	}
 
 	public static PropertyLinkedCheckbox addLabeledLinkedCheckbox(JComponent parent, String label, GridBagConstraints c,
@@ -323,6 +326,34 @@ public class UILib
 		PropertyLinkedCheckbox field = getLinkedCheckbox(getter, setter);
 		addLabeledComponent(parent, label, field, c);
 		return field;
+	}
+
+	public static PropertyLinkedRadioButton getLinkedRadioButton(String val, Supplier<String> getter,
+			Consumer<String> setter)
+	{
+		PropertyLinkedRadioButton radio = new PropertyLinkedRadioButton(val, getter, setter);
+		return radio;
+	}
+
+	public static List<PropertyLinkedRadioButton> addLabeledLinkedRadioButtons(JComponent parent, String label,
+			GridBagConstraints c, List<String> options, Supplier<String> getter, Consumer<String> setter)
+	{
+		List<PropertyLinkedRadioButton> buttons = new ArrayList<>();
+		ButtonGroup btnGrp = new ButtonGroup();
+		JPanel panel = new JPanel();
+		panel.setOpaque(false);
+		panel.setLayout(new BoxLayout(panel, BoxLayout.X_AXIS));
+
+		for (String opt : options)
+		{
+			PropertyLinkedRadioButton btn = getLinkedRadioButton(opt, getter, setter);
+			btnGrp.add(btn);
+			addLabeledComponent(panel, opt, btn);
+			buttons.add(btn);
+		}
+
+		addLabeledComponent(parent, label, panel, c);
+		return buttons;
 	}
 
 	public static DocumentListener createDocumentListener(Runnable callOnChange)

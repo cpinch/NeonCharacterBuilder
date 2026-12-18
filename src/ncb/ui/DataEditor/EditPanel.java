@@ -15,6 +15,7 @@ import ncb.data.interfaces.Customizable;
 import ncb.data.loadables.Feat;
 import ncb.data.loadables.Language;
 import ncb.data.loadables.Spell;
+import ncb.data.loadables.VehicleClass;
 import ncb.ui.CollapsablePanel;
 import ncb.ui.NoHorizontalScrollPanel;
 import ncb.ui.UILib;
@@ -239,6 +240,36 @@ public abstract class EditPanel extends NoHorizontalScrollPanel
 		}
 		showErrorMessage(invalid, "fets");
 		return feats;
+	}
+
+	protected List<VehicleClass> parseVehicleClass(String[] strings)
+	{
+		List<VehicleClass> veh = new ArrayList<>();
+		List<String> invalid = new ArrayList<>();
+		for (String s : strings)
+		{
+			if (!s.isBlank())
+			{
+				try
+				{
+					VehicleClass l = VehicleClass.getByName(s.trim());
+					if (l == null)
+					{
+						invalid.add(s);
+					}
+					else
+					{
+						veh.add(l);
+					}
+				}
+				catch (Exception e)
+				{
+					invalid.add(s);
+				}
+			}
+		}
+		showErrorMessage(invalid, "vehicle classes");
+		return veh;
 	}
 
 	protected String spellToText(Spell spell)

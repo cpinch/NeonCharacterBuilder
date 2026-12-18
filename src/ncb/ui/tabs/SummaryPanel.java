@@ -60,6 +60,7 @@ public class SummaryPanel extends UIPanel implements ActionListener, ListensForC
 		PropertyListener.listenForChanges(PropertyListener.SPECIES, this);
 		PropertyListener.listenForChanges(PropertyListener.SPELLS, this);
 		PropertyListener.listenForChanges(PropertyListener.SUBCLASS, this);
+		PropertyListener.listenForChanges(PropertyListener.VEHPROFS, this);
 
 		setLayout(new BorderLayout());
 
@@ -110,7 +111,7 @@ public class SummaryPanel extends UIPanel implements ActionListener, ListensForC
 		checkForDuplicateWeps(wepProfs);
 		List<String> toolProfs = sheet.getAllToolProfs();
 		checkForDuplicateTools(toolProfs);
-		List<String> vehProfs = sheet.getAllVehicleProfs();
+		List<String> vehProfs = sheet.getAllVehicleProfsSelected().stream().map(v -> v.getName()).toList();
 		checkForDuplicateVehicles(vehProfs);
 
 		if (hasEmptyCharName)
@@ -231,21 +232,21 @@ public class SummaryPanel extends UIPanel implements ActionListener, ListensForC
 		text.append(String.join(", ", wepProfs.stream().map(w -> w.toString()).toList()));
 		if (hasDuplicateWepProfs)
 		{
-			text.append(" <i>(Duplicate weapon proficiencies)</i></span>");
+			text.append(" <span style='color: orange;'><i>(Duplicate weapon proficiencies)</i></span>");
 		}
 		text.append("<br>");
 		text.append("Tool Proficiencies: ");
 		text.append(String.join(", ", toolProfs));
 		if (hasDuplicateToolProfs)
 		{
-			text.append(" <i>(Duplicate tool proficiencies)</i></span>");
+			text.append(" <span style='color: orange;'><i>(Duplicate tool proficiencies)</i></span>");
 		}
 		text.append("<br>");
 		text.append("Vehicle Proficiencies: ");
 		text.append(String.join(", ", vehProfs));
 		if (hasDuplicateVehProfs)
 		{
-			text.append(" <i>(Duplicate vehicle proficiencies)</i></span>");
+			text.append(" <span style='color: orange;'><i>(Duplicate vehicle proficiencies)</i></span>");
 		}
 		text.append("<br>");
 		text.append("Armor Proficiencies: ");

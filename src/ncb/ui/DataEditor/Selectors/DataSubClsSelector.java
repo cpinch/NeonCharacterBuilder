@@ -13,7 +13,7 @@ public class DataSubClsSelector extends SelectorPanel
 {
 	private static final long serialVersionUID = 5331577565314781141L;
 
-	SubclassEditPanel scpp = new SubclassEditPanel();
+	private final SubclassEditPanel scpp = new SubclassEditPanel();
 
 	public DataSubClsSelector()
 	{

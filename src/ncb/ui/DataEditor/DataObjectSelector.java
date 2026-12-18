@@ -16,6 +16,7 @@ import ncb.ui.DataEditor.Selectors.DataSlSelector;
 import ncb.ui.DataEditor.Selectors.DataSpSelector;
 import ncb.ui.DataEditor.Selectors.DataSpeSelector;
 import ncb.ui.DataEditor.Selectors.DataSubClsSelector;
+import ncb.ui.DataEditor.Selectors.DataVehClsSelector;
 
 public class DataObjectSelector extends JPanel
 {
@@ -32,6 +33,7 @@ public class DataObjectSelector extends JPanel
 	private final DataSlSelector slSel = new DataSlSelector();
 	private final DataSpSelector spSel = new DataSpSelector();
 	private final DataSubClsSelector subSel = new DataSubClsSelector();
+	private final DataVehClsSelector vehSel = new DataVehClsSelector();
 
 	CardLayout layout = new CardLayout();
 
@@ -40,7 +42,7 @@ public class DataObjectSelector extends JPanel
 		setLayout(layout);
 
 		instructions = UILib.getTextDisplay(
-				"<html>Welcome to the Data Editor. This tool is designed to facility entering the data from the Neon Odyssey books in order to get the most value out of the character builder.<br><br>To the left you will find the various types of objects that can be created/updated. Once you select one you will see a list of all objects of that type that exist if you wish to update them and a New button to add more.<br><br>See the DATA EDITOR README doc for specifics on how each object's data is configured.<br><br>Don't forget to Save your changes with the button at the bottom. Any changes you make will persist for the current session but they will only be retained for the future if you save them to a custom nlib file.");
+				"<html>Welcome to the Data Editor. This tool is designed to facilitate entering the data from the Neon Odyssey books in order to get the most value out of the character builder.<br><br>To the left you will find the various types of objects that can be created/updated. Once you select one you will see a list of all objects of that type that exist if you wish to update them and a New button to add more.<br><br>See the Data Editor Instructions doc for specifics on how each object's data is configured.<br><br>Don't forget to Save your changes with the button at the bottom. Any changes you make will persist for the current session but they will only be retained for the future if you save them to a custom nlib file.");
 
 		add(instructions, "Instruction");
 		add(bgSel, DataTypeSelector.bgStr);
@@ -53,6 +55,7 @@ public class DataObjectSelector extends JPanel
 		add(slSel, DataTypeSelector.slStr);
 		add(spSel, DataTypeSelector.spStr);
 		add(subSel, DataTypeSelector.subStr);
+		add(vehSel, DataTypeSelector.vehCls);
 	}
 
 	public void setType(String type)

@@ -13,7 +13,7 @@ public class DataHwSelector extends SelectorPanel
 {
 	private static final long serialVersionUID = -7769521505448542004L;
 
-	HomeworldEditPanel hwp = new HomeworldEditPanel();
+	private final HomeworldEditPanel hwp = new HomeworldEditPanel();
 
 	public DataHwSelector()
 	{

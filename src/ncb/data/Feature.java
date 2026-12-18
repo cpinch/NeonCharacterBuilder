@@ -14,6 +14,7 @@ import ncb.data.enums.Ability;
 import ncb.data.enums.ArmorTraining;
 import ncb.data.enums.DamageType;
 import ncb.data.enums.Skill;
+import ncb.data.enums.VehicleSelectionType;
 import ncb.data.interfaces.AlertsChanges;
 import ncb.data.interfaces.Customizable;
 import ncb.data.interfaces.GetAll;
@@ -24,6 +25,7 @@ import ncb.data.loadables.Language;
 import ncb.data.loadables.Selectable;
 import ncb.data.loadables.Spell;
 import ncb.data.loadables.SpellList;
+import ncb.data.loadables.VehicleClass;
 import ncb.main.PropertyListener;
 
 // When adding new options make sure you add them to all relevant locations:
@@ -160,7 +162,7 @@ public class Feature implements AlertsChanges, HasState, HasConfig, GetAll, Clon
 	private final List<Ability> saveProfs = new ArrayList<>();
 	private final List<String> weaponProfs = new ArrayList<>();
 	private final List<String> tools = new ArrayList<>();
-	private final List<String> vehicles = new ArrayList<>();
+	private VehicleSelectionType vehSelType = VehicleSelectionType.NONE;
 	private final List<ArmorTraining> armorTrains = new ArrayList<>();
 	private final List<Skill> skillProfs = new ArrayList<>();
 	private final List<Skill> skillExps = new ArrayList<>();
@@ -375,22 +377,16 @@ public class Feature implements AlertsChanges, HasState, HasConfig, GetAll, Clon
 		});
 	}
 
-	public List<String> getVehicleProfs()
+	public VehicleSelectionType getVehicleSelectionType()
 	{
-		return new ArrayList<>(vehicles);
+		return vehSelType;
 	}
 
-	public List<LeveledText> getVehicleProfTexts()
+	public void setVehicleSelectionType(VehicleSelectionType s)
 	{
-		return getVehicleProfs().stream().map(v -> new LeveledText(level, name, v)).toList();
-	}
-
-	public void setVehicleProfs(List<String> profs)
-	{
-		this.updateConfig(vehicles, profs, (v) ->
+		this.updateConfig(vehSelType, s, (v) ->
 		{
-			this.vehicles.clear();
-			this.vehicles.addAll(v);
+			this.vehSelType = v;
 		});
 	}
 
@@ -887,7 +883,7 @@ public class Feature implements AlertsChanges, HasState, HasConfig, GetAll, Clon
 		json = putList(json, "saves", saveProfs);
 		json = putList(json, "weapons", weaponProfs.stream().map(w -> w.toString()).toList());
 		json = putList(json, "tools", tools);
-		json = putList(json, "vehicles", vehicles);
+		json = putStr(json, "vehSelType", vehSelType.name());
 		json = putList(json, "armor", armorTrains);
 		json = putList(json, "skills", skillProfs);
 		json = putList(json, "skillExps", skillExps);
@@ -961,8 +957,7 @@ public class Feature implements AlertsChanges, HasState, HasConfig, GetAll, Clon
 		weaponProfs.addAll(getList(data, "weapons"));
 		tools.clear();
 		tools.addAll(getList(data, "tools"));
-		vehicles.clear();
-		vehicles.addAll(getList(data, "vehicles"));
+		vehSelType = VehicleSelectionType.valueOf(data.optString("vehSelType", VehicleSelectionType.NONE.name()));
 		armorTrains.clear();
 		armorTrains.addAll(getList(data, "armor").stream().map(s -> ArmorTraining.valueOf(s)).toList());
 		skillProfs.clear();
@@ -1066,6 +1061,7 @@ public class Feature implements AlertsChanges, HasState, HasConfig, GetAll, Clon
 	private final List<Skill> skillsSelected = new ArrayList<>();
 	private final List<Skill> skillExpertsSelected = new ArrayList<>();
 	private final List<Language> languagesSelected = new ArrayList<>();
+	private final List<VehicleClass> vehicleProfsSelected = new ArrayList<>();
 	private Selectable selected;
 	private Feat feat;
 	private Spell chosenSpell;
@@ -1181,6 +1177,39 @@ public class Feature implements AlertsChanges, HasState, HasConfig, GetAll, Clon
 				languagesSelected.clear();
 				languagesSelected.addAll(v);
 			}, PropertyListener.LANGUAGES);
+		}
+	}
+
+	public List<VehicleClass> getVehicleProfsSelected()
+	{
+		if (isCopy)
+		{
+			return original.getVehicleProfsSelected();
+		}
+		else
+		{
+			return new ArrayList<>(vehicleProfsSelected);
+		}
+	}
+
+	public List<LeveledText> getVehicleProfsSelectedTexts()
+	{
+		return getVehicleProfsSelected().stream().map(v -> new LeveledText(level, name, v.getName())).toList();
+	}
+
+	public void setVehicleProfsSelected(List<VehicleClass> vehs)
+	{
+		if (isCopy)
+		{
+			original.setVehicleProfsSelected(vehs);
+		}
+		else
+		{
+			updateWithAlert(vehicleProfsSelected, vehs, (v) ->
+			{
+				vehicleProfsSelected.clear();
+				vehicleProfsSelected.addAll(v);
+			}, PropertyListener.VEHPROFS);
 		}
 	}
 
@@ -1364,6 +1393,7 @@ public class Feature implements AlertsChanges, HasState, HasConfig, GetAll, Clon
 		json = putList(json, "skillsSelected", skillsSelected);
 		json = putList(json, "skillExpertSelected", skillExpertsSelected);
 		json = putList(json, "languagesSelected", languagesSelected);
+		json = putList(json, "vehiclesSelected", vehicleProfsSelected);
 
 		if (selected != null)
 		{
@@ -1405,6 +1435,8 @@ public class Feature implements AlertsChanges, HasState, HasConfig, GetAll, Clon
 		setSkillsSelected(getList(data, "skillsSelected").stream().map(s -> Skill.skillByName(s)).toList());
 		setSkillExpertsSelected(getList(data, "skillExpertSelected").stream().map(s -> Skill.skillByName(s)).toList());
 		setLanguagesSelected(getList(data, "languagesSelected").stream().map(l -> Language.getByName(l)).toList());
+		setVehicleProfsSelected(
+				getList(data, "vehiclesSelected").stream().map(v -> VehicleClass.getByName(v)).toList());
 		JSONObject selectedObj = data.optJSONObject("selected");
 		if (selectedObj != null)
 		{
@@ -1464,7 +1496,7 @@ public class Feature implements AlertsChanges, HasState, HasConfig, GetAll, Clon
 		this.saveProfs.addAll(original.saveProfs);
 		this.weaponProfs.addAll(original.weaponProfs);
 		this.tools.addAll(original.tools);
-		this.vehicles.addAll(original.vehicles);
+		this.vehSelType = original.vehSelType;
 		this.armorTrains.addAll(original.armorTrains);
 		this.skillProfs.addAll(original.skillProfs);
 		this.skillExps.addAll(original.skillExps);

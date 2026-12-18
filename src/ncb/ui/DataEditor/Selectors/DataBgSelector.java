@@ -13,7 +13,7 @@ public class DataBgSelector extends SelectorPanel
 {
 	private static final long serialVersionUID = 4961059827421084614L;
 
-	BackgroundEditPanel bpp = new BackgroundEditPanel();
+	private final BackgroundEditPanel bpp = new BackgroundEditPanel();
 
 	public DataBgSelector()
 	{
