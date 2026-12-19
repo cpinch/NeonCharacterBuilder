@@ -205,6 +205,15 @@ public class UILib
 		return combo;
 	}
 
+	public static <T> JComboBox<T> addComboBox(JComponent parent, T[] items, ActionListener listener,
+			GridBagConstraints c)
+	{
+		JComboBox<T> combo = new JComboBox<T>(items);
+		combo.addActionListener(listener);
+		parent.add(combo, c);
+		return combo;
+	}
+
 	public static void selectAllOnFocus(JTextComponent c)
 	{
 		// We use a focus listener to auto-select all text to make setting these less

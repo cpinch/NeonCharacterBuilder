@@ -14,10 +14,10 @@ public class DataTypeSelector extends JPanel implements ListSelectionListener
 
 	public static final String bgStr = "Background", clsStr = "Class", ftStr = "Feat", hwStr = "Homeworld",
 			lgStr = "Language", selStr = "Selectable", speStr = "Species", slStr = "Spell List", spStr = "Spell",
-			subStr = "Subclass", vehCls = "Vehicle Class";
+			subStr = "Subclass", vehCls = "Vehicle Class", toolStr = "Tool";
 
 	private final JList<String> type = new JList<>(new String[]
-	{ bgStr, clsStr, ftStr, hwStr, lgStr, selStr, speStr, slStr, spStr, subStr, vehCls });
+	{ bgStr, clsStr, ftStr, hwStr, lgStr, selStr, speStr, slStr, spStr, subStr, toolStr, vehCls });
 	private final DataObjectSelector dos = new DataObjectSelector();
 
 	public DataTypeSelector()

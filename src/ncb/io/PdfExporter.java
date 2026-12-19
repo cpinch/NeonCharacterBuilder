@@ -248,7 +248,7 @@ public class PdfExporter
 		else
 		{
 			List<String> wepStrs = c.getAllWeaponProfs();
-			List<String> toolStrs = c.getAllToolProfs();
+			List<String> toolStrs = c.getAllToolProfs().stream().map(t -> t.getName()).toList();
 			List<String> vehStrs = c.getAllVehicleProfsSelected().stream().map(v -> v.getName()).toList();
 			fillField(acroForm, WPROFS_F, String.join(", ", wepStrs));
 			fillField(acroForm, TPROFS_F, String.join(", ", toolStrs));

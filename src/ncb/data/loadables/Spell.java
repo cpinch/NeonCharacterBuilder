@@ -439,5 +439,4 @@ public class Spell implements HasConfig
 
 		return getId() == ((Spell) o).getId();
 	}
-
 }

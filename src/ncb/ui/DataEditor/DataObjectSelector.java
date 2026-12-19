@@ -16,6 +16,7 @@ import ncb.ui.DataEditor.Selectors.DataSlSelector;
 import ncb.ui.DataEditor.Selectors.DataSpSelector;
 import ncb.ui.DataEditor.Selectors.DataSpeSelector;
 import ncb.ui.DataEditor.Selectors.DataSubClsSelector;
+import ncb.ui.DataEditor.Selectors.DataToolSelector;
 import ncb.ui.DataEditor.Selectors.DataVehClsSelector;
 
 public class DataObjectSelector extends JPanel
@@ -34,6 +35,7 @@ public class DataObjectSelector extends JPanel
 	private final DataSpSelector spSel = new DataSpSelector();
 	private final DataSubClsSelector subSel = new DataSubClsSelector();
 	private final DataVehClsSelector vehSel = new DataVehClsSelector();
+	private final DataToolSelector toolSel = new DataToolSelector();
 
 	CardLayout layout = new CardLayout();
 
@@ -55,6 +57,7 @@ public class DataObjectSelector extends JPanel
 		add(slSel, DataTypeSelector.slStr);
 		add(spSel, DataTypeSelector.spStr);
 		add(subSel, DataTypeSelector.subStr);
+		add(toolSel, DataTypeSelector.toolStr);
 		add(vehSel, DataTypeSelector.vehCls);
 	}
 

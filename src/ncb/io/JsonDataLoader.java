@@ -37,6 +37,7 @@ import ncb.data.loadables.Species;
 import ncb.data.loadables.Spell;
 import ncb.data.loadables.SpellList;
 import ncb.data.loadables.Subclass;
+import ncb.data.loadables.Tool;
 import ncb.data.loadables.VehicleClass;
 import ncb.main.CharacterSheet;
 import ncb.ui.Toast;
@@ -55,6 +56,7 @@ public class JsonDataLoader
 	private static final String selectableFolder = "selectables";
 	private static final String subclassFolder = "subclasses";
 	private static final String vehicleClassFolder = "vehicleClasses";
+	private static final String toolsFolder = "tools";
 
 	public static void loadAllFiles()
 	{
@@ -78,7 +80,8 @@ public class JsonDataLoader
 				Map.entry(spellListFolder, new ArrayList<>()), Map.entry(backgroundFolder, new ArrayList<>()),
 				Map.entry(featFolder, new ArrayList<>()), Map.entry(homeworldFolder, new ArrayList<>()),
 				Map.entry(languageFolder, new ArrayList<>()), Map.entry(selectableFolder, new ArrayList<>()),
-				Map.entry(subclassFolder, new ArrayList<>()), Map.entry(vehicleClassFolder, new ArrayList<>()));
+				Map.entry(subclassFolder, new ArrayList<>()), Map.entry(vehicleClassFolder, new ArrayList<>()),
+				Map.entry(toolsFolder, new ArrayList<>()));
 		for (File lib : libraries)
 		{
 			try (ZipFile libZip = new ZipFile(lib))
@@ -114,6 +117,7 @@ public class JsonDataLoader
 		}
 
 		allFiles.get(vehicleClassFolder).forEach(f -> VehicleClass.loadFromFile(readDataFromBytes(f.bytes), f.custom));
+		allFiles.get(toolsFolder).forEach(f -> Tool.loadFromFile(readDataFromBytes(f.bytes), f.custom));
 		allFiles.get(spellFolder).forEach(f -> Spell.loadFromFile(readDataFromBytes(f.bytes), f.custom));
 		allFiles.get(spellListFolder).forEach(f -> SpellList.loadFromFile(readDataFromBytes(f.bytes), f.custom));
 		allFiles.get(languageFolder).forEach(f -> Language.loadFromFile(readDataFromBytes(f.bytes), f.custom));
@@ -126,6 +130,7 @@ public class JsonDataLoader
 		allFiles.get(classFolder).forEach(f -> CharacterClass.loadFromFile(readDataFromBytes(f.bytes), f.custom));
 
 		VehicleClass.sortAll();
+		Tool.sortAll();
 		Spell.sortAll();
 		SpellList.sortAll();
 		Language.sortAll();
@@ -378,6 +383,16 @@ public class JsonDataLoader
 				{
 					byte[] data = vc.saveConfig().toString(4).getBytes(StandardCharsets.UTF_8);
 					ZipEntry ze = new ZipEntry(vehicleClassFolder + "/" + sanitize(vc.getName()) + ".json");
+					out.putNextEntry(ze);
+					out.write(data, 0, data.length);
+				}
+			}
+			for (Tool t : Tool.getAllTools())
+			{
+				if (t.isCustom() && !t.getName().isBlank())
+				{
+					byte[] data = t.saveConfig().toString(4).getBytes(StandardCharsets.UTF_8);
+					ZipEntry ze = new ZipEntry(toolsFolder + "/" + sanitize(t.getName()) + ".json");
 					out.putNextEntry(ze);
 					out.write(data, 0, data.length);
 				}

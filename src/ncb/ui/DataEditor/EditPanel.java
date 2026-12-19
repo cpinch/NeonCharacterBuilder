@@ -15,6 +15,7 @@ import ncb.data.interfaces.Customizable;
 import ncb.data.loadables.Feat;
 import ncb.data.loadables.Language;
 import ncb.data.loadables.Spell;
+import ncb.data.loadables.Tool;
 import ncb.data.loadables.VehicleClass;
 import ncb.ui.CollapsablePanel;
 import ncb.ui.NoHorizontalScrollPanel;
@@ -270,6 +271,67 @@ public abstract class EditPanel extends NoHorizontalScrollPanel
 		}
 		showErrorMessage(invalid, "vehicle classes");
 		return veh;
+	}
+
+	protected List<Tool> parseTools(String[] strings)
+	{
+		List<Tool> tools = new ArrayList<>();
+		List<String> invalid = new ArrayList<>();
+		for (String s : strings)
+		{
+			if (!s.isBlank())
+			{
+				try
+				{
+					Tool t = Tool.getByName(s.trim());
+					if (t == null)
+					{
+						invalid.add(s);
+					}
+					else
+					{
+						tools.add(t);
+					}
+				}
+				catch (Exception e)
+				{
+					invalid.add(s);
+				}
+			}
+		}
+		showErrorMessage(invalid, "tools");
+		return tools;
+	}
+
+	protected List<String> parseToolOptions(String[] strings)
+	{
+		List<String> opts = new ArrayList<>();
+		List<String> invalid = new ArrayList<>();
+		for (String s : strings)
+		{
+			if (!s.isBlank())
+			{
+				String str = s.trim();
+				if (str.equals("Any") || (str.startsWith("(") && str.endsWith(")")))
+				{
+					opts.add(str);
+				}
+				else
+				{
+					Tool t = Tool.getByName(str);
+					if (t == null)
+					{
+						invalid.add(str);
+					}
+					else
+					{
+						opts.add(str);
+					}
+				}
+			}
+		}
+		showErrorMessage(invalid, "tool options");
+		return opts;
 	}
 
 	protected String spellToText(Spell spell)

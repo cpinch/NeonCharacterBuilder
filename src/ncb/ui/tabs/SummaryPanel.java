@@ -109,7 +109,7 @@ public class SummaryPanel extends UIPanel implements ActionListener, ListensForC
 		checkForDuplicateSkillExpertise(skillExperts);
 		List<String> wepProfs = sheet.getAllWeaponProfs();
 		checkForDuplicateWeps(wepProfs);
-		List<String> toolProfs = sheet.getAllToolProfs();
+		List<String> toolProfs = sheet.getAllToolProfs().stream().map(t -> t.getName()).toList();
 		checkForDuplicateTools(toolProfs);
 		List<String> vehProfs = sheet.getAllVehicleProfsSelected().stream().map(v -> v.getName()).toList();
 		checkForDuplicateVehicles(vehProfs);

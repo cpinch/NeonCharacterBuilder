@@ -25,6 +25,7 @@ import ncb.data.loadables.Language;
 import ncb.data.loadables.Selectable;
 import ncb.data.loadables.Spell;
 import ncb.data.loadables.SpellList;
+import ncb.data.loadables.Tool;
 import ncb.data.loadables.VehicleClass;
 import ncb.main.PropertyListener;
 
@@ -161,7 +162,8 @@ public class Feature implements AlertsChanges, HasState, HasConfig, GetAll, Clon
 	private boolean initProf = false;
 	private final List<Ability> saveProfs = new ArrayList<>();
 	private final List<String> weaponProfs = new ArrayList<>();
-	private final List<String> tools = new ArrayList<>();
+	private final List<Tool> tools = new ArrayList<>();
+	private final List<String> toolOptions = new ArrayList<>();
 	private VehicleSelectionType vehSelType = VehicleSelectionType.NONE;
 	private final List<ArmorTraining> armorTrains = new ArrayList<>();
 	private final List<Skill> skillProfs = new ArrayList<>();
@@ -358,22 +360,36 @@ public class Feature implements AlertsChanges, HasState, HasConfig, GetAll, Clon
 		});
 	}
 
-	public List<String> getToolProfs()
+	public List<Tool> getToolProfs()
 	{
 		return new ArrayList<>(tools);
 	}
 
 	public List<LeveledText> getToolProfTexts()
 	{
-		return getToolProfs().stream().map(t -> new LeveledText(level, name, t)).toList();
+		return getToolProfs().stream().map(t -> new LeveledText(level, name, t.getName())).toList();
 	}
 
-	public void setToolProfs(List<String> tools)
+	public void setToolProfs(List<Tool> tools)
 	{
 		updateConfig(this.tools, tools, (v) ->
 		{
 			this.tools.clear();
 			this.tools.addAll(v);
+		});
+	}
+
+	public List<String> getToolOptions()
+	{
+		return new ArrayList<>(toolOptions);
+	}
+
+	public void setToolOptions(List<String> toolOptions)
+	{
+		updateConfig(this.toolOptions, toolOptions, (v) ->
+		{
+			this.toolOptions.clear();
+			this.toolOptions.addAll(v);
 		});
 	}
 
@@ -882,7 +898,8 @@ public class Feature implements AlertsChanges, HasState, HasConfig, GetAll, Clon
 		json = putBool(json, "profInit", initProf);
 		json = putList(json, "saves", saveProfs);
 		json = putList(json, "weapons", weaponProfs.stream().map(w -> w.toString()).toList());
-		json = putList(json, "tools", tools);
+		json = putList(json, "tools", tools.stream().map(t -> t.getName()).toList());
+		json = putList(json, "toolOpts", toolOptions);
 		json = putStr(json, "vehSelType", vehSelType.name());
 		json = putList(json, "armor", armorTrains);
 		json = putList(json, "skills", skillProfs);
@@ -955,8 +972,23 @@ public class Feature implements AlertsChanges, HasState, HasConfig, GetAll, Clon
 		saveProfs.addAll(getList(data, "saves").stream().map(s -> Ability.valueOf(s)).toList());
 		weaponProfs.clear();
 		weaponProfs.addAll(getList(data, "weapons"));
+		// TODO - test code for working on weapon proficiency overriding
+		if (!weaponProfs.isEmpty())
+		{
+			List<String> parents = new ArrayList<>();
+			Customizable parent = getParent();
+			while (parent != null)
+			{
+				parents.add(((Feature) parent).getName());
+				parent = parent.getParent();
+			}
+			// System.out.println("Feature " + getName() + " under " + parents + " has
+			// weapon profs " + weaponProfs);
+		}
 		tools.clear();
-		tools.addAll(getList(data, "tools"));
+		tools.addAll(getList(data, "tools").stream().map(s -> Tool.getByName(s)).toList());
+		toolOptions.clear();
+		toolOptions.addAll(getList(data, "toolOpts"));
 		vehSelType = VehicleSelectionType.valueOf(data.optString("vehSelType", VehicleSelectionType.NONE.name()));
 		armorTrains.clear();
 		armorTrains.addAll(getList(data, "armor").stream().map(s -> ArmorTraining.valueOf(s)).toList());
@@ -1061,6 +1093,7 @@ public class Feature implements AlertsChanges, HasState, HasConfig, GetAll, Clon
 	private final List<Skill> skillsSelected = new ArrayList<>();
 	private final List<Skill> skillExpertsSelected = new ArrayList<>();
 	private final List<Language> languagesSelected = new ArrayList<>();
+	private final List<Tool> toolsSelected = new ArrayList<>();
 	private final List<VehicleClass> vehicleProfsSelected = new ArrayList<>();
 	private Selectable selected;
 	private Feat feat;
@@ -1177,6 +1210,39 @@ public class Feature implements AlertsChanges, HasState, HasConfig, GetAll, Clon
 				languagesSelected.clear();
 				languagesSelected.addAll(v);
 			}, PropertyListener.LANGUAGES);
+		}
+	}
+
+	public List<Tool> getToolProfsSelected()
+	{
+		if (isCopy)
+		{
+			return original.getToolProfsSelected();
+		}
+		else
+		{
+			return new ArrayList<>(toolsSelected);
+		}
+	}
+
+	public List<LeveledText> getToolProfsSelectedTexts()
+	{
+		return getToolProfsSelected().stream().map(t -> new LeveledText(level, name, t.getName())).toList();
+	}
+
+	public void setToolProfsSelected(List<Tool> tools)
+	{
+		if (isCopy)
+		{
+			original.setToolProfsSelected(tools);
+		}
+		else
+		{
+			updateWithAlert(toolsSelected, tools, (v) ->
+			{
+				toolsSelected.clear();
+				toolsSelected.addAll(v);
+			}, PropertyListener.TOOLPROFS);
 		}
 	}
 
@@ -1394,6 +1460,7 @@ public class Feature implements AlertsChanges, HasState, HasConfig, GetAll, Clon
 		json = putList(json, "skillExpertSelected", skillExpertsSelected);
 		json = putList(json, "languagesSelected", languagesSelected);
 		json = putList(json, "vehiclesSelected", vehicleProfsSelected);
+		json = putList(json, "toolsSelected", toolsSelected);
 
 		if (selected != null)
 		{
@@ -1437,6 +1504,8 @@ public class Feature implements AlertsChanges, HasState, HasConfig, GetAll, Clon
 		setLanguagesSelected(getList(data, "languagesSelected").stream().map(l -> Language.getByName(l)).toList());
 		setVehicleProfsSelected(
 				getList(data, "vehiclesSelected").stream().map(v -> VehicleClass.getByName(v)).toList());
+		setToolProfsSelected(getList(data, "toolsSelected").stream().map(t -> Tool.getByName(t)).toList());
+
 		JSONObject selectedObj = data.optJSONObject("selected");
 		if (selectedObj != null)
 		{
@@ -1496,6 +1565,7 @@ public class Feature implements AlertsChanges, HasState, HasConfig, GetAll, Clon
 		this.saveProfs.addAll(original.saveProfs);
 		this.weaponProfs.addAll(original.weaponProfs);
 		this.tools.addAll(original.tools);
+		this.toolOptions.addAll(original.toolOptions);
 		this.vehSelType = original.vehSelType;
 		this.armorTrains.addAll(original.armorTrains);
 		this.skillProfs.addAll(original.skillProfs);

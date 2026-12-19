@@ -47,11 +47,12 @@ public class FeatureEditPanel extends EditPanel implements ActionListener
 			OPT_G_ARMOR = "Gives Armor Train", OPT_G_LANGS = "Gives Languages", OPT_C_LANGS = "Choose Languages",
 			OPT_G_RES = "Gives Resistances", OPT_R_BY_H = "Gives Resistances Based on Homeworld Traits",
 			OPT_C_RES = "Choose Resistances", OPT_C_EXP = "Choose Skill Expertise", OPT_G_TOOLS = "Gives Tool Profs",
-			OPT_G_VEHS = "Choose Vehicle Prof", OPT_G_WEPS = "Gives Weapon Profs", OPT_ABL_AC = "Sets AC Abilities",
-			OPT_ABL_SKILLS = "Adds Extra Ability to Skills", OPT_SPD = "Increase Speed", OPT_HP_1 = "+HP Lvl 1 Only",
-			OPT_HP_LVL = "+HP/Level", OPT_FEAT = "Choose Feat", OPT_S_FEAT = "Choose Specific Feat",
-			OPT_ABL_INC = "Choose Ability Score Improvement Feat", OPT_SEL = "Choose Selectable",
-			OPT_NOTES = "Puts Notes on Sheet", OPT_HALFPROF_ALL = "Gives Half Proficiency to all non-Proficient Skills",
+			OPT_C_TOOLS = "Choose Tool Profs", OPT_G_VEHS = "Choose Vehicle Prof", OPT_G_WEPS = "Gives Weapon Profs",
+			OPT_ABL_AC = "Sets AC Abilities", OPT_ABL_SKILLS = "Adds Extra Ability to Skills",
+			OPT_SPD = "Increase Speed", OPT_HP_1 = "+HP Lvl 1 Only", OPT_HP_LVL = "+HP/Level", OPT_FEAT = "Choose Feat",
+			OPT_S_FEAT = "Choose Specific Feat", OPT_ABL_INC = "Choose Ability Score Improvement Feat",
+			OPT_SEL = "Choose Selectable", OPT_NOTES = "Puts Notes on Sheet",
+			OPT_HALFPROF_ALL = "Gives Half Proficiency to all non-Proficient Skills",
 			OPT_PROF_INIT = "Gives Proficiency to Initiative", OPT_ABL_INIT = "Use other Abilities for Initiative",
 			OPT_C_SKILL_ABL_TO = "Choose Skill Prof and get extra Ability to it.",
 			OPT_G_SKILL_EXP = "Gives Skills or Expertise", OPT_G_ABL = "Gives Ability Score Increases",
@@ -60,9 +61,9 @@ public class FeatureEditPanel extends EditPanel implements ActionListener
 
 	private static final List<String> options = List.of(OPT_TEXT, OPT_G_SKILLS, OPT_C_SKILLS, OPT_G_SAVES, OPT_G_SPELLS,
 			OPT_C_SPELLS, OPT_C_S_SPELLS, OPT_G_ARMOR, OPT_G_LANGS, OPT_C_LANGS, OPT_G_RES, OPT_R_BY_H, OPT_C_RES,
-			OPT_G_EXP, OPT_C_EXP, OPT_G_TOOLS, OPT_G_VEHS, OPT_G_WEPS, OPT_ABL_AC, OPT_ABL_SKILLS, OPT_SPD, OPT_HP_1,
-			OPT_HP_LVL, OPT_HALFPROF_ALL, OPT_PROF_INIT, OPT_ABL_INIT, OPT_C_SKILL_ABL_TO, OPT_G_SKILL_EXP, OPT_FEAT,
-			OPT_S_FEAT, OPT_ABL_INC, OPT_SEL, OPT_G_ABL, OPT_C_ABL, OPT_NOTES, OPT_E_SL);
+			OPT_G_EXP, OPT_C_EXP, OPT_G_TOOLS, OPT_C_TOOLS, OPT_G_VEHS, OPT_G_WEPS, OPT_ABL_AC, OPT_ABL_SKILLS, OPT_SPD,
+			OPT_HP_1, OPT_HP_LVL, OPT_HALFPROF_ALL, OPT_PROF_INIT, OPT_ABL_INIT, OPT_C_SKILL_ABL_TO, OPT_G_SKILL_EXP,
+			OPT_FEAT, OPT_S_FEAT, OPT_ABL_INC, OPT_SEL, OPT_G_ABL, OPT_C_ABL, OPT_NOTES, OPT_E_SL);
 
 	private final JComboBox<String> optionSel = new JComboBox<>(options.toArray(new String[0]));
 	private final JButton add = new JButton("Add Feature");
@@ -154,6 +155,9 @@ public class FeatureEditPanel extends EditPanel implements ActionListener
 				() -> getSkillExpertCount(), (i) -> updateSkillExpertCount(i));
 
 		addLabeledLinkedTextField(collapse.bodyPanel, OPT_G_TOOLS, c, () -> getToolProfs(), (s) -> updateToolProfs(s));
+
+		addLabeledLinkedTextField(collapse.bodyPanel, OPT_C_TOOLS, c, () -> getToolProfOptions(),
+				(s) -> updateToolProfOptions(s));
 
 		addLabeledLinkedRadioButtons(collapse.bodyPanel, OPT_G_VEHS, c,
 				Arrays.asList(VehicleSelectionType.values()).stream().map(v -> v.toString()).toList(),
@@ -649,7 +653,17 @@ public class FeatureEditPanel extends EditPanel implements ActionListener
 
 	private void updateToolProfs(String s)
 	{
-		f.setToolProfs(Arrays.asList(s.split(",")).stream().map(s2 -> s2.trim()).toList());
+		f.setToolProfs(parseTools(s.split(",")));
+	}
+
+	private String getToolProfOptions()
+	{
+		return String.join(", ", f.getToolOptions().stream().map(s -> s.toString()).toList());
+	}
+
+	private void updateToolProfOptions(String s)
+	{
+		f.setToolOptions(parseToolOptions(s.split(",")));
 	}
 
 	private String getVehSelType()
