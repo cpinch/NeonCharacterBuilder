@@ -17,7 +17,7 @@ public class PropertyListener implements PropertyChangeListener
 			BGABILITYOPTIONS = "Background Ability Options", PRIMARYABILITY = "Primary Ability",
 			EQUIPMENT = "Equipment", SIZE = "Size", ABILITYSCORES = "Ability Scores",
 			SPELLCASTINGABILITY = "Spellcasting Ability", BACKGROUND = "Background", NAME = "Name",
-			ABILITYSCOREINC = "Ability Score Increase", VEHPROFS = "Vehicle Profs";
+			ABILITYSCOREINC = "Ability Score Increase", VEHPROFS = "Vehicle Profs", TOOLPROFS = "Tool Profs";
 
 	private static final Map<String, List<ListensForChanges>> listeners = new HashMap<>();
 	private static PropertyListener listener = new PropertyListener();

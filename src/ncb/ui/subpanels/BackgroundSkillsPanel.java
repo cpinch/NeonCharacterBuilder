@@ -76,6 +76,10 @@ public class BackgroundSkillsPanel extends JPanel implements ActionListener, Lis
 		{
 			Skill[] options = bg.getSkillSelectionOptions().contains(Skill.Any) ? Skill.realValues()
 					: bg.getSkillSelectionOptions().toArray(new Skill[0]);
+			if (options.length == 0) // Skills granted instead
+			{
+				options = bg.getSkillsGranted().toArray(new Skill[0]);
+			}
 			skill1.removeActionListener(this);
 			DefaultComboBoxModel<Skill> model1 = new DefaultComboBoxModel<>(options);
 			skill1.setModel(model1);

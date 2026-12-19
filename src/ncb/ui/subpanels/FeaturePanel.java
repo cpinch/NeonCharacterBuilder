@@ -10,6 +10,8 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
+import javax.swing.ComboBoxModel;
+import javax.swing.DefaultComboBoxModel;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -20,7 +22,6 @@ import ncb.data.AbilityIncrease;
 import ncb.data.Feature;
 import ncb.data.SpellChoice;
 import ncb.data.enums.Ability;
-import ncb.data.enums.ArmorTraining;
 import ncb.data.enums.DamageType;
 import ncb.data.enums.Skill;
 import ncb.data.enums.VehicleSelectionType;
@@ -28,6 +29,7 @@ import ncb.data.loadables.Feat;
 import ncb.data.loadables.Language;
 import ncb.data.loadables.Selectable;
 import ncb.data.loadables.Spell;
+import ncb.data.loadables.Tool;
 import ncb.data.loadables.VehicleClass;
 import ncb.main.CharacterSheet;
 import ncb.main.PropertyListener;
@@ -48,13 +50,14 @@ public class FeaturePanel extends CollapsablePanel implements ActionListener, Li
 	private JComboBox<DamageType> resistanceOptions;
 	private final List<JComboBox<Skill>> skillExpertOptions = new ArrayList<>();
 	private final List<JComboBox<Language>> langOptions = new ArrayList<>();
-	private JComboBox<Selectable> selectableOptions;
+	private JComboBox<SelectableNameAndType> selectableOptions;
 	private SelectablePanel selectablePanel;
 	private JComboBox<Spell> specificSpellOptions;
 	private JLabel resLabel;
 	private JComboBox<Skill> skillWAbilityOptions;
 	private JComboBox<AbilityIncrease> ablIncOptions;
 	private JComboBox<VehicleClass> vehicleOptions;
+	private JComboBox<Tool> toolOptions;
 
 	public FeaturePanel(CharacterSheet sheet, Feature feature, boolean startCollapsed)
 	{
@@ -68,14 +71,13 @@ public class FeaturePanel extends CollapsablePanel implements ActionListener, Li
 		GridBagConstraints c = UILib.getStandardGBC();
 
 		UILib.addLabel(headerPanel, feature.getName(), c).putClientProperty(FlatClientProperties.STYLE, "font: bold");
-		;
 		c.gridy++;
 
 		// Basic
 		if (!feature.getText().isBlank())
 		{
 			c.weighty = 1;
-			// We don't want this to scroll
+			// We don't want a scrollpanel for this
 			bodyPanel.add(UILib.getTextDisplay(feature.getText()), c);
 			c.gridy++;
 			c.weighty = 0;
@@ -90,7 +92,7 @@ public class FeaturePanel extends CollapsablePanel implements ActionListener, Li
 			UILib.addLabel(bodyPanel, "Extra HP " + feature.getExtraHPLvl1(), c);
 			c.gridy++;
 		}
-		if (feature.getExtraHPPerLevel() > 0)
+		if (feature.getExtraHPPerLevel() > 0) // TODO - combine this and extra hp level 1? For display/setting at least?
 		{
 			UILib.addLabel(bodyPanel, "Extra HP per Level " + feature.getExtraHPPerLevel(), c);
 			c.gridy++;
@@ -107,83 +109,70 @@ public class FeaturePanel extends CollapsablePanel implements ActionListener, Li
 		}
 
 		// List
-		List<Ability> saves = feature.getSaveProfs();
-		if (!saves.isEmpty())
-		{
-			UILib.addLabel(bodyPanel, "<html>Grants Save Proficiencies: <i>"
-					+ String.join(", ", saves.stream().map(a -> a.toString()).toList()) + "</i></html>", c);
-			c.gridy++;
-		}
-		List<String> weps = feature.getWeaponProfs();
-		if (!weps.isEmpty())
+		if (!feature.getSaveProfs().isEmpty())
 		{
 			UILib.addLabel(bodyPanel,
-					"<html>Grants Weapon Proficiencies: <i>" + String.join(", ", weps) + "</i></html>", c);
-			c.gridy++;
-		}
-		List<String> tools = feature.getToolProfs();
-		if (!tools.isEmpty())
-		{
-			UILib.addLabel(bodyPanel, "<html>Grants Tool Proficiencies: <i>" + String.join(", ", tools) + "</i></html>",
+					"<html>Grants Save Proficiencies: <i>"
+							+ String.join(", ", feature.getSaveProfs().stream().map(a -> a.toString()).toList())
+							+ "</i></html>",
 					c);
 			c.gridy++;
 		}
-		List<ArmorTraining> armor = feature.getArmorProfs();
-		if (!armor.isEmpty())
+		if (!feature.getWeaponProfs().isEmpty())
 		{
-			UILib.addLabel(bodyPanel, "<html>Grants Armor Trainings: <i>"
-					+ String.join(", ", armor.stream().map(a -> a.toString()).toList()) + "</i></html>", c);
+			UILib.addLabel(bodyPanel, "<html>Grants Weapon Proficiencies: <i>"
+					+ String.join(", ", feature.getWeaponProfs()) + "</i></html>", c);
 			c.gridy++;
 		}
-		List<Skill> skills = feature.getSkillsGranted();
-		if (!skills.isEmpty())
+		if (!feature.getToolProfs().isEmpty())
 		{
-			UILib.addLabel(bodyPanel, "<html>Grants Skills: <i>"
-					+ String.join(", ", skills.stream().map(s -> s.toString()).toList()) + "</i></html>", c);
+			UILib.addLabel(bodyPanel, "<html>Grants Tool Proficiencies: <i>"
+					+ String.join(", ", feature.getToolProfs().stream().map(t -> t.getName()).toList()) + "</i></html>",
+					c);
 			c.gridy++;
 		}
-		List<Skill> skillExps = feature.getSkillExpsGranted();
-		if (!skillExps.isEmpty())
+		if (!feature.getArmorProfs().isEmpty())
 		{
-			UILib.addLabel(bodyPanel, "<html>Grants Skill Expertise (if proficient): <i>"
-					+ String.join(", ", skillExps.stream().map(s -> s.toString()).toList()) + "</i></html>", c);
+			UILib.addLabel(bodyPanel,
+					"<html>Grants Armor Trainings: <i>"
+							+ String.join(", ", feature.getArmorProfs().stream().map(a -> a.toString()).toList())
+							+ "</i></html>",
+					c);
 			c.gridy++;
 		}
-		List<Spell> spells = feature.getSpellsGranted();
-		if (!spells.isEmpty())
+		if (!feature.getSkillsGranted().isEmpty())
+		{
+			UILib.addLabel(bodyPanel,
+					"<html>Grants Skills: <i>"
+							+ String.join(", ", feature.getSkillsGranted().stream().map(s -> s.toString()).toList())
+							+ "</i></html>",
+					c);
+			c.gridy++;
+		}
+		if (!feature.getSkillExpsGranted().isEmpty())
+		{
+			UILib.addLabel(bodyPanel,
+					"<html>Grants Skill Expertise (if proficient): <i>"
+							+ String.join(", ", feature.getSkillExpsGranted().stream().map(s -> s.toString()).toList())
+							+ "</i></html>",
+					c);
+			c.gridy++;
+		}
+		if (!feature.getSpellsGranted().isEmpty())
 		{
 			UILib.addLabel(bodyPanel, "<html>Grants Spells: "
 					+ String.join(", ",
-							spells.stream()
+							feature.getSpellsGranted().stream()
 									.map(s -> "<b>" + s.getName() + "</b>"
 											+ (s.getNotes().isBlank() ? "" : " <i>(" + s.getNotes() + ")<i>"))
 									.toList())
 					+ "</html>", c);
 			c.gridy++;
 		}
-		List<Language> freeLangs = feature.getLanguagesGranted();
-		if (!freeLangs.isEmpty())
+		if (!feature.getLanguagesGranted().isEmpty())
 		{
-			UILib.addLabel(bodyPanel,
-					"Languages: " + String.join(", ", freeLangs.stream().map(la -> la.toString()).toList()), c);
-			c.gridy++;
-		}
-		List<String> resStr = new ArrayList<>();
-		resStr.addAll(feature.getResistancesGranted().stream().map(r -> r.toString()).toList());
-		if (!feature.getResistancesByHomeworld().isEmpty() && sheet.getBackground() != null)
-		{
-			String r = CharacterSheet.getResistanceForHomeworld(sheet.getBackground().getHomeworld(),
-					feature.getResistancesByHomeworld());
-			if (!r.isBlank())
-			{
-				resStr.add(r);
-			}
-		}
-		if (!resStr.isEmpty())
-		{
-			PropertyListener.listenForChanges(PropertyListener.HOMEWORLD, this);
-			resLabel = UILib.addLabel(bodyPanel,
-					"<html>Grants Resistance: <i>" + String.join(", ", resStr) + "</i></html>", c);
+			UILib.addLabel(bodyPanel, "Languages: "
+					+ String.join(", ", feature.getLanguagesGranted().stream().map(la -> la.toString()).toList()), c);
 			c.gridy++;
 		}
 		if (!feature.getSpellChoices().isEmpty())
@@ -237,13 +226,33 @@ public class FeaturePanel extends CollapsablePanel implements ActionListener, Li
 					c);
 			c.gridy++;
 		}
+		// Resistances are a bit complicated because of homeworld-based resistances
+		List<String> resStr = new ArrayList<>();
+		resStr.addAll(feature.getResistancesGranted().stream().map(r -> r.toString()).toList());
+		if (!feature.getResistancesByHomeworld().isEmpty() && sheet.getBackground() != null
+				&& sheet.getBackground().getHomeworld() != null)
+		{
+			String r = CharacterSheet.getResistanceForHomeworld(sheet.getBackground().getHomeworld(),
+					feature.getResistancesByHomeworld());
+			if (!r.isBlank())
+			{
+				resStr.add(r);
+			}
+		}
+		if (!resStr.isEmpty())
+		{
+			PropertyListener.listenForChanges(PropertyListener.HOMEWORLD, this);
+			resLabel = UILib.addLabel(bodyPanel,
+					"<html>Grants Resistance: <i>" + String.join(", ", resStr) + "</i></html>", c);
+			c.gridy++;
+		}
 		// abilitiesToAC always has accompanying text, so we don't show it
 
-		// Selections
-		List<DamageType> resOpts = feature.getResistanceOptions();
-		if (!resOpts.isEmpty())
+		// Single Selections
+		if (!feature.getResistanceOptions().isEmpty())
 		{
-			resistanceOptions = UILib.getComboBox(resOpts.toArray(new DamageType[0]), this);
+			PropertyListener.listenForChanges(PropertyListener.RESISTANCES, this);
+			resistanceOptions = UILib.getComboBox(feature.getResistanceOptions().toArray(new DamageType[0]), this);
 			UILib.addLabeledComponent(bodyPanel, "Resistance: ", resistanceOptions, c);
 			c.gridy++;
 			if (feature.getResistancesSelected().isEmpty() || feature.getResistancesSelected().get(0) == null)
@@ -255,60 +264,13 @@ public class FeaturePanel extends CollapsablePanel implements ActionListener, Li
 				resistanceOptions.setSelectedItem(feature.getResistancesSelected().get(0));
 			}
 		}
-		if (feature.getSkillSelectionCount() > 0)
-		{
-			PropertyListener.listenForChanges(PropertyListener.SKILLPROFS, this);
-			JPanel skillSPanel = new JPanel();
-			skillSPanel.setOpaque(false);
-			for (int i = 0; i < feature.getSkillSelectionCount(); i++)
-			{
-				JComboBox<Skill> skillS = UILib.getComboBox(new Skill[0], this);
-				skillSPanel.add(skillS);
-				skillS.setActionCommand(skillAC);
-				skillOptions.add(skillS);
-			}
-			updateSkillSelectionLists();
-			UILib.addLabeledComponent(bodyPanel, "Skill Proficiency:", skillSPanel, c);
-			c.gridy++;
-		}
-		if (feature.getSkillExpertCount() > 0)
-		{
-			PropertyListener.listenForChanges(PropertyListener.SKILLPROFS, this);
-			PropertyListener.listenForChanges(PropertyListener.SKILLEXPS, this);
-			JPanel skillEPanel = new JPanel();
-			skillEPanel.setOpaque(false);
-			for (int i = 0; i < feature.getSkillExpertCount(); i++)
-			{
-				JComboBox<Skill> skillE = UILib.getComboBox(new Skill[0], this);
-				skillEPanel.add(skillE);
-				skillE.setActionCommand(skillExpertAC);
-				skillExpertOptions.add(skillE);
-			}
-			updateSkillExpertiseLists();
-			UILib.addLabeledComponent(bodyPanel, "Select Expertise:", skillEPanel, c);
-			c.gridy++;
-		}
-		if (feature.getLanguageSelectionCount() > 0)
-		{
-			JPanel langsPanel = new JPanel();
-			langsPanel.setOpaque(false);
-			for (int i = 0; i < feature.getLanguageSelectionCount(); i++)
-			{
-				JComboBox<Language> lang = UILib.getComboBox(new Language[0], this);
-				langsPanel.add(lang);
-				lang.setActionCommand(langAC);
-				langOptions.add(lang);
-			}
-			updateLangLists();
-			UILib.addLabeledComponent(bodyPanel, "Select Language:", langsPanel, c);
-			c.gridy++;
-		}
+
 		if (!feature.getFeatTraitName().isBlank() || !feature.getSelectableName().isBlank()
 				|| !feature.getSpecificFeatNames().isEmpty() || feature.isAbilityScoreIncrease())
 		{
 			PropertyListener.listenForChanges(PropertyListener.SELECTED, this);
 			selectablePanel = new SelectablePanel(sheet);
-			selectableOptions = UILib.getComboBox(new Selectable[0], this);
+			selectableOptions = UILib.getComboBox(new SelectableNameAndType[0], this);
 			String label = "Select Feat: ";
 			if (!feature.getSelectableName().isBlank())
 			{
@@ -331,6 +293,7 @@ public class FeaturePanel extends CollapsablePanel implements ActionListener, Li
 		}
 		if (!feature.getSpecificSpellChoices().isEmpty())
 		{
+			// TODO - Do we need to listen for spell changes for loading?
 			specificSpellOptions = UILib.getComboBox(feature.getSpecificSpellChoices().toArray(new Spell[0]), this);
 			UILib.addLabeledComponent(bodyPanel, "Select Spell:", specificSpellOptions, c);
 			c.gridy++;
@@ -345,6 +308,7 @@ public class FeaturePanel extends CollapsablePanel implements ActionListener, Li
 		}
 		if (!feature.getSkillsWAblSkills().isEmpty())
 		{
+			// TODO - Do we need to listen for skills with abilities changes for loading?
 			List<Skill> skillOpts = feature.getSkillsWAblSkills();
 			Ability abl = feature.getSkillsWAblAbility();
 			if (skillOpts.contains(Skill.Any))
@@ -381,10 +345,31 @@ public class FeaturePanel extends CollapsablePanel implements ActionListener, Li
 				ablIncOptions.setSelectedItem(feature.getAbilityIncreasesSelected().get(0));
 			}
 		}
-		VehicleSelectionType vehSelType = feature.getVehicleSelectionType();
-		if (vehSelType != VehicleSelectionType.NONE)
+		if (!feature.getToolOptions().isEmpty())
 		{
-			vehicleOptions = UILib.getComboBox(vehSelType.getValidVehicleClasses().toArray(new VehicleClass[0]), this);
+			PropertyListener.listenForChanges(PropertyListener.TOOLPROFS, this);
+			List<Tool> validTools = new ArrayList<>();
+			for (String opt : feature.getToolOptions())
+			{
+				validTools.addAll(Tool.getToolsForOption(opt));
+			}
+			toolOptions = UILib.getComboBox(validTools.toArray(new Tool[0]), this);
+			UILib.addLabeledComponent(bodyPanel, "Tool Profs: ", toolOptions, c);
+			c.gridy++;
+			if (feature.getToolProfsSelected().isEmpty() || feature.getToolProfsSelected().get(0) == null)
+			{
+				toolOptions.setSelectedIndex(0);
+			}
+			else
+			{
+				toolOptions.setSelectedItem(feature.getToolProfsSelected().get(0));
+			}
+		}
+		if (feature.getVehicleSelectionType() != VehicleSelectionType.NONE)
+		{
+			// TODO - Do we need to listen for vehicle changes for loading?
+			vehicleOptions = UILib.getComboBox(
+					feature.getVehicleSelectionType().getValidVehicleClasses().toArray(new VehicleClass[0]), this);
 			UILib.addLabeledComponent(bodyPanel, "Vehicle Prof: ", vehicleOptions, c);
 			c.gridy++;
 			if (feature.getVehicleProfsSelected().isEmpty() || feature.getVehicleProfsSelected().get(0) == null)
@@ -395,6 +380,58 @@ public class FeaturePanel extends CollapsablePanel implements ActionListener, Li
 			{
 				vehicleOptions.setSelectedItem(feature.getVehicleProfsSelected().get(0));
 			}
+		}
+
+		// Multi-selections
+		if (feature.getSkillSelectionCount() > 0)
+		{
+			PropertyListener.listenForChanges(PropertyListener.SKILLPROFS, this);
+			JPanel skillSPanel = new JPanel();
+			skillSPanel.setOpaque(false);
+			for (int i = 0; i < feature.getSkillSelectionCount(); i++)
+			{
+				JComboBox<Skill> skillS = UILib.getComboBox(new Skill[0], this);
+				skillSPanel.add(skillS);
+				skillS.setActionCommand(skillAC);
+				skillOptions.add(skillS);
+			}
+			updateSkillSelectionLists();
+			UILib.addLabeledComponent(bodyPanel, "Skill Proficiency:", skillSPanel, c);
+			c.gridy++;
+		}
+		if (feature.getSkillExpertCount() > 0)
+		{
+			PropertyListener.listenForChanges(PropertyListener.SKILLPROFS, this);
+			PropertyListener.listenForChanges(PropertyListener.SKILLEXPS, this);
+			JPanel skillEPanel = new JPanel();
+			skillEPanel.setOpaque(false);
+			for (int i = 0; i < feature.getSkillExpertCount(); i++)
+			{
+				JComboBox<Skill> skillE = UILib.getComboBox(new Skill[0], this);
+				skillEPanel.add(skillE);
+				skillE.setActionCommand(skillExpertAC);
+				skillExpertOptions.add(skillE);
+			}
+			updateSkillExpertiseLists();
+			UILib.addLabeledComponent(bodyPanel, "Select Expertise:", skillEPanel, c);
+			c.gridy++;
+		}
+		if (feature.getLanguageSelectionCount() > 0)
+		{
+			// TODO - Do we need to listen for language changes for loading?
+			PropertyListener.listenForChanges(PropertyListener.LANGUAGES, this);
+			JPanel langsPanel = new JPanel();
+			langsPanel.setOpaque(false);
+			for (int i = 0; i < feature.getLanguageSelectionCount(); i++)
+			{
+				JComboBox<Language> lang = UILib.getComboBox(new Language[0], this);
+				langsPanel.add(lang);
+				lang.setActionCommand(langAC);
+				langOptions.add(lang);
+			}
+			updateLangLists();
+			UILib.addLabeledComponent(bodyPanel, "Select Language:", langsPanel, c);
+			c.gridy++;
 		}
 	}
 
@@ -448,20 +485,27 @@ public class FeaturePanel extends CollapsablePanel implements ActionListener, Li
 		{
 			feature.setVehicleProfsSelected(List.of((VehicleClass) vehicleOptions.getSelectedItem()));
 		}
+		else if (e.getSource().equals(toolOptions))
+		{
+			feature.setToolProfsSelected(List.of((Tool) toolOptions.getSelectedItem()));
+		}
 		else if (e.getSource().equals(selectableOptions))
 		{
-			Selectable sel = (Selectable) selectableOptions.getSelectedItem();
+			SelectableNameAndType sel = (SelectableNameAndType) selectableOptions.getSelectedItem();
 			if (sel != null)
 			{
-				if (sel.getClass().equals(Feat.class))
+				Selectable selP;
+				if (sel.type == SelectableNameAndType.FEAT)
 				{
-					feature.setFeat((Feat) sel);
+					selP = Feat.getByName(sel.name);
+					feature.setFeat((Feat) selP);
 				}
 				else
 				{
-					feature.setSelected(sel);
+					selP = Selectable.getSelectableByTypeAndName(sel.type, sel.name);
+					feature.setSelected(selP);
 				}
-				selectablePanel.setSelected(sel);
+				selectablePanel.setSelected(selP);
 				selectablePanel.revalidate();
 			}
 		}
@@ -485,41 +529,58 @@ public class FeaturePanel extends CollapsablePanel implements ActionListener, Li
 
 	private void updateSelectables()
 	{
-		List<Selectable> selOpts = new ArrayList<>();
+		List<SelectableNameAndType> selOpts = new ArrayList<>();
 		if (!feature.getSelectableName().isBlank())
 		{
-			selOpts.addAll(Selectable.getAllValidSelectablesOfType(sheet, feature.getSelectableName()));
+			selOpts.addAll(Selectable.getAllValidSelectablesOfType(sheet, feature.getSelectableName()).stream()
+					.map(s -> new SelectableNameAndType(s.getName(), s.getType())).toList());
 		}
 		if (!feature.getFeatTraitName().isBlank())
 		{
-			selOpts.addAll(feature.featIgnoresPrereqs() ? Feat.getAllFeatsOfType(sheet, feature.getFeatTraitName())
-					: Feat.getAllValidFeatsOfType(sheet, feature.getFeatTraitName()));
+			selOpts.addAll(feature.featIgnoresPrereqs()
+					? Feat.getAllFeatsOfType(sheet, feature.getFeatTraitName()).stream()
+							.map(f -> new SelectableNameAndType(f.getName(), SelectableNameAndType.FEAT)).toList()
+					: Feat.getAllValidFeatsOfType(sheet, feature.getFeatTraitName()).stream()
+							.map(f -> new SelectableNameAndType(f.getName(), SelectableNameAndType.FEAT)).toList());
 		}
 		if (!feature.getSpecificFeatNames().isEmpty())
 		{
-			selOpts.addAll(feature.getSpecificFeats());
+			selOpts.addAll(feature.getSpecificFeats().stream()
+					.map(f -> new SelectableNameAndType(f.getName(), SelectableNameAndType.FEAT)).toList());
 		}
 		if (feature.isAbilityScoreIncrease())
 		{
-			selOpts.addAll(Feat.getAllValidFeatsOfType(sheet, "General"));
-			selOpts.addAll(Feat.getAllValidOriginFeatsWithAblInc(sheet));
+			selOpts.addAll(Feat.getAllValidFeatsOfType(sheet, "General").stream()
+					.map(f -> new SelectableNameAndType(f.getName(), SelectableNameAndType.FEAT)).toList());
+			selOpts.addAll(Feat.getAllValidOriginFeatsWithAblInc(sheet).stream()
+					.map(f -> new SelectableNameAndType(f.getName(), SelectableNameAndType.FEAT)).toList());
 		}
 		selectableOptions.removeActionListener(this);
-		selectableOptions.removeAllItems();
-		selOpts.forEach(s -> selectableOptions.addItem(s));
+		ComboBoxModel<SelectableNameAndType> model = new DefaultComboBoxModel<>(
+				selOpts.toArray(new SelectableNameAndType[0]));
+		selectableOptions.setModel(model);
 		selectableOptions.addActionListener(this);
-		if (feature.getSelected() != null && selOpts.contains(feature.getSelected()))
+		if (feature.getSelected() != null && selOpts.stream().anyMatch(
+				f -> feature.getSelected().getName().equals(f.name) && feature.getSelected().getType().equals(f.type)))
 		{
-			selectableOptions.setSelectedItem(feature.getSelected());
+			for (SelectableNameAndType snt : selOpts)
+			{
+				if (snt.name.equals(feature.getSelected().getName()) && snt.type == feature.getSelected().getType())
+				{
+					selectableOptions.setSelectedItem(snt);
+					break;
+				}
+			}
 		}
 		else if (feature.getFeat() != null
-				&& selOpts.stream().anyMatch(f -> feature.getFeat().getName().equals(f.getName())))
+				&& selOpts.stream().anyMatch(f -> feature.getFeat().getName().equals(f.name)))
 		{
-			for (Feature f : selOpts)
+			for (SelectableNameAndType snt : selOpts)
 			{
-				if (f.getName().equals(feature.getFeat().getName()))
+				if (snt.name.equals(feature.getFeat().getName()) && snt.type == SelectableNameAndType.FEAT)
 				{
-					selectableOptions.setSelectedItem(f);
+					selectableOptions.setSelectedItem(snt);
+					break;
 				}
 			}
 		}
@@ -658,8 +719,52 @@ public class FeaturePanel extends CollapsablePanel implements ActionListener, Li
 				updateLangLists();
 			break;
 			case PropertyListener.ABILITYSCOREINC:
+				ablIncOptions.removeActionListener(this);
 				ablIncOptions.setSelectedItem(feature.getAbilityIncreasesSelected().get(0));
+				ablIncOptions.addActionListener(this);
 			break;
+			case PropertyListener.TOOLPROFS:
+				toolOptions.removeActionListener(this);
+				toolOptions.setSelectedItem(feature.getToolProfsSelected().get(0));
+				toolOptions.addActionListener(this);
+			break;
+			case PropertyListener.RESISTANCES:
+				resistanceOptions.removeActionListener(this);
+				resistanceOptions.setSelectedItem(feature.getResistancesSelected().get(0));
+				resistanceOptions.addActionListener(this);
+			break;
+		}
+	}
+
+	private class SelectableNameAndType
+	{
+		static final String FEAT = "Feat";
+
+		String name;
+		String type;
+
+		public SelectableNameAndType(String name, String type)
+		{
+			this.name = name;
+			this.type = type;
+		}
+
+		@Override
+		public String toString()
+		{
+			return name;
+		}
+
+		@Override
+		public boolean equals(Object o)
+		{
+			if (this == o)
+				return true;
+
+			if (o == null || getClass() != o.getClass())
+				return false;
+
+			return type == ((SelectableNameAndType) o).type && name == ((SelectableNameAndType) o).name;
 		}
 	}
 }

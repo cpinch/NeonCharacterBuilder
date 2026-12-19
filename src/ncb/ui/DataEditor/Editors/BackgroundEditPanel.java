@@ -1,12 +1,13 @@
 package ncb.ui.DataEditor.Editors;
 
 import java.util.ArrayList;
-import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 import javax.swing.JLabel;
 
 import ncb.data.StartingEquipment;
+import ncb.data.enums.Skill;
 import ncb.data.interfaces.Customizable;
 import ncb.data.loadables.Background;
 import ncb.ui.UILib;
@@ -45,7 +46,7 @@ public class BackgroundEditPanel extends EditPanel
 		c.gridy++;
 		c.weighty = 0;
 
-		linkedProperties.add(UILib.addLabeledLinkedTextField(this, "Feat (or Options): ", c, () -> getFeatOpts(),
+		linkedProperties.add(UILib.addLabeledLinkedTextField(this, "Feat Options: ", c, () -> getFeatOpts(),
 				(s) -> updateFeatOpts(s)));
 		c.gridy++;
 
@@ -53,8 +54,8 @@ public class BackgroundEditPanel extends EditPanel
 				(s) -> updateSkillOpts(s)));
 		c.gridy++;
 
-		linkedProperties
-				.add(UILib.addLabeledLinkedTextField(this, "Tool Profs: ", c, () -> getTools(), (s) -> updateTools(s)));
+		linkedProperties.add(
+				UILib.addLabeledLinkedTextField(this, "Tool Options: ", c, () -> getTools(), (s) -> updateTools(s)));
 		c.gridy++;
 
 		c.weighty = 1;
@@ -87,22 +88,54 @@ public class BackgroundEditPanel extends EditPanel
 
 	private String getSkillOpts()
 	{
-		return String.join(", ", back.getSkillSelectionOptions().stream().map(s -> s.toString()).toList());
+		List<Skill> options = back.getSkillSelectionOptions();
+		if (options.isEmpty())
+		{
+			options.addAll(back.getSkillsGranted());
+		}
+		return String.join(", ", options.stream().map(s -> s.toString()).toList());
 	}
 
 	private void updateSkillOpts(String s)
 	{
-		back.setSkillSelectionOptions(parseSkills(s.split(",")));
+		List<Skill> skills = parseSkills(s.split(","));
+		if (skills.size() == 2)
+		{
+			back.setSkillSelectionOptions(Collections.emptyList());
+			back.setSkillsGranted(skills);
+		}
+		else
+		{
+			back.setSkillSelectionOptions(skills);
+			back.setSkillsGranted(Collections.emptyList());
+		}
 	}
 
 	private String getTools()
 	{
-		return String.join(", ", back.getToolProfs());
+		if (back.getToolOptions().isEmpty())
+		{
+			return String.join(", ", back.getToolProfs().stream().map(t -> t.getName()).toList());
+		}
+		else
+		{
+			return String.join(", ", back.getToolOptions());
+		}
 	}
 
 	private void updateTools(String s)
 	{
-		back.setToolProfs(Arrays.asList(s.split(",")).stream().map(s2 -> s2.trim()).toList());
+		String trimS = s.trim();
+		if (trimS.equals("Any") || (trimS.startsWith("(") && trimS.endsWith(")")) || trimS.contains(","))
+		{
+			back.setToolOptions(parseToolOptions(s.split(",")));
+			back.setToolProfs(Collections.emptyList());
+		}
+		else
+		{
+			back.setToolProfs(parseTools(s.split(",")));
+			back.setToolOptions(Collections.emptyList());
+		}
 	}
 
 	private String getEquipment()

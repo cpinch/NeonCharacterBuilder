@@ -99,7 +99,7 @@ public class MulticlassTraitsPanel extends JPanel implements ListensForChanges, 
 			weaponsPanel.setVisible(true);
 			weapons.setText(String.join(" and ", weaponProfs));
 		}
-		List<String> toolProfs = getAssociatedClass().getToolProfs();
+		List<String> toolProfs = getAssociatedClass().getToolProfs().stream().map(t -> t.getName()).toList();
 		if (toolProfs.isEmpty())
 		{
 			toolsPanel.setVisible(false);

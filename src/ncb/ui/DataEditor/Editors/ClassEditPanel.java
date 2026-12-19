@@ -18,6 +18,7 @@ import ncb.data.Feature;
 import ncb.data.StartingEquipment;
 import ncb.data.interfaces.Customizable;
 import ncb.data.loadables.CharacterClass;
+import ncb.data.loadables.Tool;
 import ncb.ui.NoHorizontalScrollPanel;
 import ncb.ui.UILib;
 import ncb.ui.DataEditor.EditPanel;
@@ -221,12 +222,46 @@ public class ClassEditPanel extends EditPanel implements ActionListener
 
 	private String getTools()
 	{
-		return String.join(", ", cls.getToolProfs());
+		if (cls.getToolProfs().isEmpty())
+		{
+			return String.join(" or ", cls.getToolOptions());
+		}
+		else
+		{
+			List<String> tools = new ArrayList<>();
+			tools.addAll(cls.getToolProfs().stream().map(t -> t.getName()).toList());
+			tools.addAll(cls.getToolOptions());
+			return String.join(" and ", tools);
+		}
 	}
 
 	private void updateTools(String s)
 	{
-		cls.setToolProfs(Arrays.asList(s.split(",")).stream().map(s2 -> s2.trim()).toList());
+		List<String> options = new ArrayList<>();
+		List<Tool> granted = new ArrayList<>();
+		if (s.contains("or"))
+		{
+			options = parseToolOptions(s.split("or"));
+		}
+		else
+		{
+			String[] pieces = s.split("and");
+			for (String s2 : pieces)
+			{
+				String str = s2.trim();
+				if (str.startsWith("(") && str.endsWith(")"))
+				{
+					options.addAll(parseToolOptions(str.split(",")));
+				}
+				else
+				{
+					granted.addAll(parseTools(str.split(",")));
+				}
+			}
+		}
+
+		cls.setToolOptions(options);
+		cls.setToolProfs(granted);
 	}
 
 	private String getArmor()

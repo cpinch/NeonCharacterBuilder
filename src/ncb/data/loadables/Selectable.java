@@ -320,4 +320,18 @@ public class Selectable extends Feature
 			}
 		});
 	}
+
+	@Override
+	// Note that this does strict equality, two copies of the same feat will have
+	// different ids and not be equal
+	public boolean equals(Object o)
+	{
+		if (this == o)
+			return true;
+
+		if (o == null || getClass() != o.getClass())
+			return false;
+
+		return getId() == ((Selectable) o).getId();
+	}
 }

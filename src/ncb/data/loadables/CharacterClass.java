@@ -735,7 +735,7 @@ public class CharacterClass extends Feature
 	}
 
 	@Override
-	public List<String> getToolProfs()
+	public List<Tool> getToolProfs()
 	{
 		if (multiclass)
 		{
