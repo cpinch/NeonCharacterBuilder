@@ -693,19 +693,32 @@ public class CharacterClass extends Feature
 		}
 		classSpells.loadState(data.optJSONObject("classSpells"));
 
-		getObjList(data, "features").forEach(f ->
+		List<JSONObject> featureData = getObjList(data, "features");
+		for (int i = 0; i < featureData.size(); i++)
 		{
+			JSONObject f = featureData.get(i);
 			String fname = f.getString("fname");
 			int flvl = f.getInt("flvl");
-			for (Feature f2 : classFeatures)
+			Feature f2 = classFeatures.get(i);
+			if (f2.getName().equals(fname) && f2.getLevel() == flvl)
 			{
-				if (f2.getName().equals(fname) && f2.getLevel() == flvl)
+				f2.loadState(f.getJSONObject("fstate"));
+			}
+			else
+			{
+				System.err.println(
+						"Configuration and state mismatch, this character was saved with a different dataset. Mapping by name/level, which is less accurate.");
+
+				for (Feature f3 : classFeatures)
 				{
-					f2.loadState(f.getJSONObject("fstate"));
-					break;
+					if (f3.getName().equals(fname) && f3.getLevel() == flvl)
+					{
+						f3.loadState(f.getJSONObject("fstate"));
+						break;
+					}
 				}
 			}
-		});
+		}
 
 		multiclass = data.optBoolean("multiclass", false);
 	}
