@@ -57,9 +57,11 @@ public class BackgroundVehiclesPanel extends JPanel implements ListensForChanges
 		{
 			if (e.getSource().equals(prof1) || e.getSource().equals(prof2))
 			{
-				bg.setVehicleProfsSelected(
-						List.of(((VehicleClass) prof1.getSelectedItem()), ((VehicleClass) prof2.getSelectedItem())));
-
+				VehicleClass vc1 = (VehicleClass) prof1.getSelectedItem();
+				prof1.setToolTipText(vc1.getDesc());
+				VehicleClass vc2 = (VehicleClass) prof2.getSelectedItem();
+				prof2.setToolTipText(vc2.getDesc());
+				bg.setVehicleProfsSelected(List.of(vc1, vc2));
 			}
 		}
 	}
