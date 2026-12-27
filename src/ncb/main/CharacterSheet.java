@@ -16,6 +16,7 @@ import ncb.data.AbilityScores;
 import ncb.data.Feature;
 import ncb.data.LeveledText;
 import ncb.data.SpellSlots;
+import ncb.data.WeaponProf;
 import ncb.data.enums.Ability;
 import ncb.data.enums.ArmorTraining;
 import ncb.data.enums.DamageType;
@@ -377,9 +378,9 @@ public class CharacterSheet implements AlertsChanges, GetAll, HasState
 		return getAllSkillExperts().contains(s);
 	}
 
-	public List<String> getAllWeaponProfs()
+	public List<WeaponProf> getAllWeaponProfs()
 	{
-		return getAll(Feature::getWeaponProfs);
+		return WeaponProf.simplify(getAll(Feature::getWeaponProfs));
 	}
 
 	public List<LeveledText> getAllWeaponProfTexts()

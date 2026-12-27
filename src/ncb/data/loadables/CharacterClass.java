@@ -13,6 +13,7 @@ import ncb.data.Feature;
 import ncb.data.SpellChoice;
 import ncb.data.SpellSlots;
 import ncb.data.StartingEquipment;
+import ncb.data.WeaponProf;
 import ncb.data.enums.Ability;
 import ncb.data.enums.ArmorTraining;
 import ncb.data.enums.Skill;
@@ -737,7 +738,7 @@ public class CharacterClass extends Feature
 	}
 
 	@Override
-	public List<String> getWeaponProfs()
+	public List<WeaponProf> getWeaponProfs()
 	{
 		if (multiclass)
 		{

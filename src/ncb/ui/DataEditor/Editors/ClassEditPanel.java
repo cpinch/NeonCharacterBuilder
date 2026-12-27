@@ -6,7 +6,6 @@ import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 import javax.swing.JButton;
@@ -212,12 +211,13 @@ public class ClassEditPanel extends EditPanel implements ActionListener
 
 	private String getWeapons()
 	{
-		return String.join(", ", cls.getWeaponProfs().stream().map(w -> w.toString()).toList());
+		return String.join(", ",
+				cls.getWeaponProfs().stream().map(s -> s.getText() + " (" + s.getCategory().toString() + ")").toList());
 	}
 
 	private void updateWeapons(String s)
 	{
-		cls.setWeaponProfs(Arrays.asList(s.split(",")).stream().map(w -> w.trim()).toList());
+		cls.setWeaponProfs(parseWeaponProfs(s.split(",")));
 	}
 
 	private String getTools()
