@@ -486,7 +486,9 @@ public class FeaturePanel extends CollapsablePanel implements ActionListener, Li
 		}
 		else if (e.getSource().equals(vehicleOptions))
 		{
-			feature.setVehicleProfsSelected(List.of((VehicleClass) vehicleOptions.getSelectedItem()));
+			VehicleClass vc = (VehicleClass) vehicleOptions.getSelectedItem();
+			vehicleOptions.setToolTipText(vc.getDesc());
+			feature.setVehicleProfsSelected(List.of(vc));
 		}
 		else if (e.getSource().equals(toolOptions))
 		{
