@@ -161,7 +161,7 @@ public class Feature implements AlertsChanges, HasState, HasConfig, GetAll, Clon
 	private boolean halfProfAll = false;
 	private boolean initProf = false;
 	private final List<Ability> saveProfs = new ArrayList<>();
-	private final List<String> weaponProfs = new ArrayList<>();
+	private final List<WeaponProf> weaponProfs = new ArrayList<>();
 	private final List<Tool> tools = new ArrayList<>();
 	private final List<String> toolOptions = new ArrayList<>();
 	private VehicleSelectionType vehSelType = VehicleSelectionType.NONE;
@@ -341,17 +341,17 @@ public class Feature implements AlertsChanges, HasState, HasConfig, GetAll, Clon
 		});
 	}
 
-	public List<String> getWeaponProfs()
+	public List<WeaponProf> getWeaponProfs()
 	{
 		return new ArrayList<>(weaponProfs);
 	}
 
 	public List<LeveledText> getWeaponProfTexts()
 	{
-		return getWeaponProfs().stream().map(w -> new LeveledText(level, name, w)).toList();
+		return getWeaponProfs().stream().map(w -> new LeveledText(level, name, w.getText())).toList();
 	}
 
-	public void setWeaponProfs(List<String> weapons)
+	public void setWeaponProfs(List<WeaponProf> weapons)
 	{
 		updateConfig(weaponProfs, weapons, (v) ->
 		{
@@ -897,7 +897,7 @@ public class Feature implements AlertsChanges, HasState, HasConfig, GetAll, Clon
 		json = putBool(json, "halfProfAll", halfProfAll);
 		json = putBool(json, "profInit", initProf);
 		json = putList(json, "saves", saveProfs);
-		json = putList(json, "weapons", weaponProfs.stream().map(w -> w.toString()).toList());
+		json = putObjList(json, "weapons", weaponProfs.stream().map(w -> w.getConfig()).toList());
 		json = putList(json, "tools", tools.stream().map(t -> t.getName()).toList());
 		json = putList(json, "toolOpts", toolOptions);
 		json = putStr(json, "vehSelType", vehSelType.name());
@@ -971,20 +971,7 @@ public class Feature implements AlertsChanges, HasState, HasConfig, GetAll, Clon
 		saveProfs.clear();
 		saveProfs.addAll(getList(data, "saves").stream().map(s -> Ability.valueOf(s)).toList());
 		weaponProfs.clear();
-		weaponProfs.addAll(getList(data, "weapons"));
-		// TODO - test code for working on weapon proficiency overriding
-		if (!weaponProfs.isEmpty())
-		{
-			List<String> parents = new ArrayList<>();
-			Customizable parent = getParent();
-			while (parent != null)
-			{
-				parents.add(((Feature) parent).getName());
-				parent = parent.getParent();
-			}
-			// System.out.println("Feature " + getName() + " under " + parents + " has
-			// weapon profs " + weaponProfs);
-		}
+		weaponProfs.addAll(getObjList(data, "weapons").stream().map(weps -> new WeaponProf(weps)).toList());
 		tools.clear();
 		tools.addAll(getList(data, "tools").stream().map(s -> Tool.getByName(s)).toList());
 		toolOptions.clear();

@@ -126,7 +126,8 @@ public class ClassTraitsPanel extends JPanel implements ListensForChanges, HasAs
 				HD.setText("D" + getAssociatedClass().getHd());
 				saves.setText(
 						String.join(" and ", getAssociatedClass().getSaveProfs().stream().map(a -> a.name()).toList()));
-				List<String> weaponProfs = getAssociatedClass().getMulticlassFeature().getWeaponProfs();
+				List<String> weaponProfs = getAssociatedClass().getMulticlassFeature().getWeaponProfs().stream()
+						.map(w -> w.getText()).toList();
 				if (weaponProfs.isEmpty())
 				{
 					weaponsPanel.setVisible(false);

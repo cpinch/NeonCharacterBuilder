@@ -120,8 +120,11 @@ public class FeaturePanel extends CollapsablePanel implements ActionListener, Li
 		}
 		if (!feature.getWeaponProfs().isEmpty())
 		{
-			UILib.addLabel(bodyPanel, "<html>Grants Weapon Proficiencies: <i>"
-					+ String.join(", ", feature.getWeaponProfs()) + "</i></html>", c);
+			UILib.addLabel(bodyPanel,
+					"<html>Grants Weapon Proficiencies: <i>"
+							+ String.join(", ", feature.getWeaponProfs().stream().map(f -> f.getText()).toList())
+							+ "</i></html>",
+					c);
 			c.gridy++;
 		}
 		if (!feature.getToolProfs().isEmpty())

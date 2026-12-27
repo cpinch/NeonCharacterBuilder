@@ -678,12 +678,13 @@ public class FeatureEditPanel extends EditPanel implements ActionListener
 
 	private String getWeaponProfs()
 	{
-		return String.join(", ", f.getWeaponProfs().stream().map(s -> s.toString()).toList());
+		return String.join(", ",
+				f.getWeaponProfs().stream().map(s -> s.getText() + " (" + s.getCategory().toString() + ")").toList());
 	}
 
 	private void updateWeaponProfs(String s)
 	{
-		f.setWeaponProfs(Arrays.asList(s.split(",")).stream().map(w -> w.trim()).toList());
+		f.setWeaponProfs(parseWeaponProfs(s.split(",")));
 	}
 
 	private String getAblToAC()

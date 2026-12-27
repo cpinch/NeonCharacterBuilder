@@ -89,7 +89,8 @@ public class MulticlassTraitsPanel extends JPanel implements ListensForChanges, 
 	public void updateProperty(String prop)
 	{
 		HD.setText("D" + getAssociatedClass().getHd());
-		List<String> weaponProfs = getAssociatedClass().getMulticlassFeature().getWeaponProfs();
+		List<String> weaponProfs = getAssociatedClass().getMulticlassFeature().getWeaponProfs().stream()
+				.map(w -> w.getText()).toList();
 		if (weaponProfs.isEmpty())
 		{
 			weaponsPanel.setVisible(false);

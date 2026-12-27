@@ -7,10 +7,12 @@ import java.util.List;
 
 import javax.swing.JOptionPane;
 
+import ncb.data.WeaponProf;
 import ncb.data.enums.Ability;
 import ncb.data.enums.ArmorTraining;
 import ncb.data.enums.DamageType;
 import ncb.data.enums.Skill;
+import ncb.data.enums.WeaponCategory;
 import ncb.data.interfaces.Customizable;
 import ncb.data.loadables.Feat;
 import ncb.data.loadables.Language;
@@ -332,6 +334,50 @@ public abstract class EditPanel extends NoHorizontalScrollPanel
 		}
 		showErrorMessage(invalid, "tool options");
 		return opts;
+	}
+
+	protected List<WeaponProf> parseWeaponProfs(String[] strings)
+	{
+		List<WeaponProf> wps = new ArrayList<>();
+		List<String> invalid = new ArrayList<>();
+		for (String s : strings)
+		{
+			if (!s.isBlank())
+			{
+				String str = s.trim();
+				if (str.equals(WeaponCategory.Simple.toString()))
+				{
+					wps.add(new WeaponProf(str, WeaponCategory.Simple));
+				}
+				else if (str.equals(WeaponCategory.Martial.toString()))
+				{
+					wps.add(new WeaponProf(str, WeaponCategory.Martial));
+				}
+				else if (str.equals(WeaponCategory.Improvised.toString()))
+				{
+					wps.add(new WeaponProf(str, WeaponCategory.Improvised));
+				}
+				else if (str.contains("(") && str.contains(")"))
+				{
+					try
+					{
+						String text = str.substring(0, str.indexOf("(")).trim();
+						String catStr = str.substring(str.indexOf("(") + 1, str.indexOf(")")).trim();
+						wps.add(new WeaponProf(text, WeaponCategory.valueOf(catStr)));
+					}
+					catch (Exception e)
+					{
+						invalid.add(str);
+					}
+				}
+				else
+				{
+					invalid.add(str);
+				}
+			}
+		}
+		showErrorMessage(invalid, "weapon proficiencies");
+		return wps;
 	}
 
 	protected String spellToText(Spell spell)
