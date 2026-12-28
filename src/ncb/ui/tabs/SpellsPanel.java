@@ -4,6 +4,7 @@ import java.awt.BorderLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -107,12 +108,14 @@ public class SpellsPanel extends UIPanel implements ListensForChanges
 		// selection
 		List<Map<Integer, List<SpellChoice>>> miscSpellChoices = sheet.getEachMap(Feature::getSpellChoices);
 
-		List<SpellList> classListOptions = sheet.getCharClass().getSpellLists();
+		List<SpellList> classListOptions = sheet.getCharClass() == null ? Collections.emptyList()
+				: sheet.getCharClass().getSpellLists();
 		spellSelectionPanel.removeAll();
 		for (int lvl = 0; lvl <= 9; lvl++)
 		{
 			// Class spells
-			List<SpellChoice> classSpellsForLvl = sheet.getCharClass().getSpellChoicesByLevel(lvl);
+			List<SpellChoice> classSpellsForLvl = sheet.getCharClass() == null ? Collections.emptyList()
+					: sheet.getCharClass().getSpellChoicesByLevel(lvl);
 			List<SpellSelectionPanel> panelsToAdd = new ArrayList<>();
 
 			final int spellLvl = lvl;
@@ -149,8 +152,10 @@ public class SpellsPanel extends UIPanel implements ListensForChanges
 		revalidate();
 
 		if (!sheet.getName().isBlank()
-				|| sheet.getCharClass().getName() != CharacterClass.getAllClasses().get(0).getName()
-				|| sheet.getSpecies().getName() != Species.getAllSpecies().get(0).getName())
+				|| (sheet.getCharClass() != null
+						&& sheet.getCharClass().getName() != CharacterClass.getAllClasses().get(0).getName())
+				|| (sheet.getSpecies() != null
+						&& sheet.getSpecies().getName() != Species.getAllSpecies().get(0).getName()))
 		{
 			customSpellDocBtn.setVisible(false);
 		}

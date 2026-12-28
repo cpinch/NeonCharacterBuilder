@@ -62,10 +62,19 @@ public class CharacterSheet implements AlertsChanges, GetAll, HasState
 	{
 		List<GetAll> children = new ArrayList<>();
 
-		children.add(charClass);
+		if (charClass != null)
+		{
+			children.add(charClass);
+		}
 		children.addAll(multiclasses);
-		children.add(species);
-		children.add(background);
+		if (species != null)
+		{
+			children.add(species);
+		}
+		if (background != null)
+		{
+			children.add(background);
+		}
 
 		return children;
 	}
@@ -526,7 +535,7 @@ public class CharacterSheet implements AlertsChanges, GetAll, HasState
 
 	public Ability getSpellcastingAbility()
 	{
-		if (charClass.isSpellcaster())
+		if (charClass != null && charClass.isSpellcaster())
 		{
 			if (charClass.getSpellcastingAbility() == Ability.Primary)
 			{
@@ -638,8 +647,9 @@ public class CharacterSheet implements AlertsChanges, GetAll, HasState
 
 	public boolean isSpellcaster()
 	{
-		return charClass.isSpellcaster() || multiclasses.stream().anyMatch(cls -> cls.isSpellcaster())
-				|| species.isSpellcaster() || (background != null && background.isSpellcaster());
+		return (charClass != null && charClass.isSpellcaster())
+				|| multiclasses.stream().anyMatch(cls -> cls.isSpellcaster())
+				|| (species != null && species.isSpellcaster()) || (background != null && background.isSpellcaster());
 	}
 
 	public List<Spell> getAllGrantedSpells()
@@ -650,7 +660,8 @@ public class CharacterSheet implements AlertsChanges, GetAll, HasState
 	public List<Spell> getAllSpells()
 	{
 		List<Spell> gs = getAllGrantedSpells();
-		gs.addAll(getAll(Feature::getSpellsSelected));
+		gs.addAll(getAll(Feature::getSpecificSpellsSelected));
+		gs.addAll(getAll(Feature::getSpellsChosen));
 		return gs;
 	}
 

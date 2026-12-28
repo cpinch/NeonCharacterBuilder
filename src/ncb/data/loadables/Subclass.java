@@ -1,6 +1,7 @@
 package ncb.data.loadables;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -164,11 +165,25 @@ public class Subclass extends Feature
 		if (!newName.isBlank())
 		{
 			Subclass sc = new Subclass();
+			sc.setId(generateId());
 			sc.setName(newName);
 			allSubclasses.add(sc);
 			return sc;
 		}
 		return null;
+	}
+
+	public static int generateId()
+	{
+		int newId = Collections.max(allSubclasses.stream().map(hw -> hw.getId()).toList()) + 1;
+		if (newId > 0)
+		{
+			return newId;
+		}
+		else
+		{
+			return 1;
+		}
 	}
 
 	// Configuration

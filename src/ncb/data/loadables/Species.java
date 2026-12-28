@@ -1,6 +1,7 @@
 package ncb.data.loadables;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.Callable;
@@ -200,11 +201,25 @@ public class Species extends Feature
 		if (!newName.isBlank())
 		{
 			Species sp = new Species();
+			sp.setId(generateId());
 			sp.setName(newName);
 			allSpecies.add(sp);
 			return sp;
 		}
 		return null;
+	}
+
+	public static int generateId()
+	{
+		int newId = Collections.max(allSpecies.stream().map(hw -> hw.getId()).toList()) + 1;
+		if (newId > 0)
+		{
+			return newId;
+		}
+		else
+		{
+			return 1;
+		}
 	}
 
 	// Configuration
@@ -354,18 +369,53 @@ public class Species extends Feature
 
 		setSelectedSize(data.optString("selectedSize", ""));
 
-		getObjList(data, "features").forEach(f ->
+		List<JSONObject> featureData = getObjList(data, "features");
+		for (int i = 0; i < featureData.size(); i++)
 		{
+			JSONObject f = featureData.get(i);
+			int fid = f.optInt("id", -1);
 			String fname = f.getString("fname");
 			int flvl = f.getInt("flvl");
-			for (Feature f2 : traits)
+
+			// First try to match by id if possible
+			if (fid > 0)
 			{
-				if (f2.getName().equals(fname) && f2.getLevel() == flvl)
+				boolean found = false;
+				for (Feature f2 : traits)
 				{
-					f2.loadState(f.getJSONObject("fstate"));
+					if (f2.getId() == fid)
+					{
+						f2.loadState(f.getJSONObject("fstate"));
+						found = true;
+						break;
+					}
+				}
+				if (found)
+				{
+					continue;
+				}
+			}
+
+			// If id is not available, match by index if possible
+			Feature f3 = traits.get(i);
+			if (f3.getName().equals(fname) && f3.getLevel() == flvl)
+			{
+				f3.loadState(f.getJSONObject("fstate"));
+				continue;
+			}
+
+			// Final fallback, match by name/level
+			System.err.println(
+					"Configuration and state mismatch, this character was saved with a different dataset. Mapping by name/level, which is less accurate.");
+
+			for (Feature f4 : traits)
+			{
+				if (f4.getName().equals(fname) && f4.getLevel() == flvl)
+				{
+					f4.loadState(f.getJSONObject("fstate"));
 					break;
 				}
 			}
-		});
+		}
 	}
 }

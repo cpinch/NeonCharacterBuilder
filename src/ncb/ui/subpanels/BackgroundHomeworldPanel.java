@@ -111,7 +111,7 @@ public class BackgroundHomeworldPanel extends JPanel implements ActionListener, 
 	{
 		List<String> homes = new ArrayList<>();
 
-		if (s.getHomeworld() != null)
+		if (s != null && s.getHomeworld() != null)
 		{
 			homes.add(s.getHomeworld().getName());
 		}

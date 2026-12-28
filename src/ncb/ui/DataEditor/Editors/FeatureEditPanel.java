@@ -648,7 +648,7 @@ public class FeatureEditPanel extends EditPanel implements ActionListener
 
 	private String getToolProfs()
 	{
-		return String.join(", ", f.getToolProfs().stream().map(s -> s.toString()).toList());
+		return String.join(", ", f.getToolProfs().stream().map(s -> s == null ? "" : s.toString()).toList());
 	}
 
 	private void updateToolProfs(String s)

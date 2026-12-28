@@ -141,6 +141,92 @@ public class JsonDataLoader
 		Species.sortAll();
 		Subclass.sortAll();
 		CharacterClass.sortAll();
+
+		// Backfill missing ids
+		for (VehicleClass vc : VehicleClass.getAllVehicleClasses())
+		{
+			if (vc.getId() < 1)
+			{
+				vc.setId(VehicleClass.generateId());
+			}
+		}
+		for (Tool t : Tool.getAllTools())
+		{
+			if (t.getId() < 1)
+			{
+				t.setId(Tool.generateId());
+			}
+		}
+		for (Spell s : Spell.getAllSpells())
+		{
+			if (s.getId() < 1)
+			{
+				s.setId(Spell.generateId());
+			}
+		}
+		for (SpellList sl : SpellList.getAllSpellLists())
+		{
+			if (sl.getId() < 1)
+			{
+				sl.setId(SpellList.generateId());
+			}
+		}
+		for (Language l : Language.getAllLanguages())
+		{
+			if (l.getId() < 1)
+			{
+				l.setId(Language.generateId());
+			}
+		}
+		for (Homeworld h : Homeworld.getAllHomeworlds())
+		{
+			if (h.getId() < 1)
+			{
+				h.setId(Homeworld.generateId());
+			}
+		}
+		for (Feat f : Feat.getAllLoadedFeats())
+		{
+			if (f.getId() < 1)
+			{
+				f.setId(Feat.generateId());
+			}
+		}
+		for (Selectable s : Selectable.getAllSelectables())
+		{
+			if (s.getId() < 1)
+			{
+				s.setId(Selectable.generateId());
+			}
+		}
+		for (Background b : Background.getAllBackgrounds())
+		{
+			if (b.getId() < 1)
+			{
+				b.setId(Background.generateId());
+			}
+		}
+		for (Species sp : Species.getAllSpecies())
+		{
+			if (sp.getId() < 1)
+			{
+				sp.setId(Species.generateId());
+			}
+		}
+		for (Subclass sc : Subclass.getAllSubclasses())
+		{
+			if (sc.getId() < 1)
+			{
+				sc.setId(Subclass.generateId());
+			}
+		}
+		for (CharacterClass c : CharacterClass.getAllClasses())
+		{
+			if (c.getId() < 1)
+			{
+				c.setId(CharacterClass.generateId());
+			}
+		}
 	}
 
 	private static int getPriorityNum(String filename)

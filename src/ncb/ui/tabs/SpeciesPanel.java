@@ -59,7 +59,10 @@ public class SpeciesPanel extends UIPanel implements ActionListener, ListensForC
 		splitPane.setOpaque(false);
 		add(splitPane, c);
 
-		speciesName.setSelectedIndex(0);
+		if (speciesName.getItemCount() > 0)
+		{
+			speciesName.setSelectedIndex(0);
+		}
 	}
 
 	@Override

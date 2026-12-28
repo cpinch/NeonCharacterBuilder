@@ -1,6 +1,7 @@
 package ncb.data.loadables;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import org.json.JSONObject;
@@ -10,8 +11,6 @@ import ncb.data.interfaces.HasConfig;
 
 public class Spell implements HasConfig
 {
-	private static int nId = 1;
-	private final int id;
 	private boolean custom = false;
 
 	@Override
@@ -57,13 +56,6 @@ public class Spell implements HasConfig
 
 	public Spell()
 	{
-		this.id = nId++;
-	}
-
-	@Override
-	public int getId()
-	{
-		return id;
 	}
 
 	public boolean isConcentration()
@@ -157,6 +149,7 @@ public class Spell implements HasConfig
 		if (!newName.isBlank())
 		{
 			Spell sp = new Spell();
+			sp.setId(generateId());
 			sp.setName(newName);
 			allSpells.add(sp);
 			return sp;
@@ -169,11 +162,39 @@ public class Spell implements HasConfig
 		allSpells.sort((a, b) -> a.getName().compareTo(b.getName()));
 	}
 
+	public static int generateId()
+	{
+		int newId = Collections.max(allSpells.stream().map(hw -> hw.getId()).toList()) + 1;
+		if (newId > 0)
+		{
+			return newId;
+		}
+		else
+		{
+			return 1;
+		}
+	}
+
 	// Configuration
+	private int id = -1;
 	private String name = "", school = "", time = "", trigger = "", components = "", range = "", duration = "",
 			text = "", materials = "";
 	private int level = 0;
 	private boolean ritual = false;
+
+	@Override
+	public int getId()
+	{
+		return id;
+	}
+
+	public void setId(int id)
+	{
+		updateConfig(this.id, id, (v) ->
+		{
+			this.id = v;
+		});
+	}
 
 	public String getName()
 	{
@@ -323,6 +344,7 @@ public class Spell implements HasConfig
 	{
 		JSONObject json = new JSONObject();
 
+		json = putInt(json, "id", id);
 		json = putStr(json, "name", name);
 		json = putInt(json, "level", level);
 		json = putStr(json, "school", school);
@@ -341,6 +363,7 @@ public class Spell implements HasConfig
 	@Override
 	public void loadConfig(JSONObject data)
 	{
+		id = data.optInt("id", -1);
 		name = data.getString("name");
 		level = data.optInt("level");
 		school = data.optString("school", "");

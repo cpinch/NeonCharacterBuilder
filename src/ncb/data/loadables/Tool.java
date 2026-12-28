@@ -1,6 +1,7 @@
 package ncb.data.loadables;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import org.json.JSONObject;
@@ -10,8 +11,6 @@ import ncb.data.interfaces.HasConfig;
 
 public class Tool implements HasConfig
 {
-	private static int nId = 1;
-	private final int id;
 	private boolean custom = false;
 
 	@Override
@@ -62,13 +61,6 @@ public class Tool implements HasConfig
 
 	public Tool()
 	{
-		this.id = nId++;
-	}
-
-	@Override
-	public int getId()
-	{
-		return id;
 	}
 
 	// Loading
@@ -139,6 +131,7 @@ public class Tool implements HasConfig
 		if (!newName.isBlank())
 		{
 			Tool t = new Tool();
+			t.setId(generateId());
 			t.setName(newName);
 			allTools.add(t);
 			return t;
@@ -151,10 +144,38 @@ public class Tool implements HasConfig
 		allTools.sort((a, b) -> a.getName().compareTo(b.getName()));
 	}
 
+	public static int generateId()
+	{
+		int newId = Collections.max(allTools.stream().map(hw -> hw.getId()).toList()) + 1;
+		if (newId > 0)
+		{
+			return newId;
+		}
+		else
+		{
+			return 1;
+		}
+	}
+
 	// Configuration
+	private int id = -1;
 	private String name = "";
 	private final List<String> tags = new ArrayList<>();
 	private int cost = 0;
+
+	@Override
+	public int getId()
+	{
+		return id;
+	}
+
+	public void setId(int id)
+	{
+		updateConfig(this.id, id, (v) ->
+		{
+			this.id = v;
+		});
+	}
 
 	public String getName()
 	{
@@ -201,6 +222,7 @@ public class Tool implements HasConfig
 	{
 		JSONObject json = new JSONObject();
 
+		json = putInt(json, "id", id);
 		json = putStr(json, "name", name);
 		json = putList(json, "tags", tags);
 		json = putInt(json, "cost", cost);
@@ -211,6 +233,7 @@ public class Tool implements HasConfig
 	@Override
 	public void loadConfig(JSONObject data)
 	{
+		id = data.optInt("id", -1);
 		name = data.getString("name");
 		tags.clear();
 		tags.addAll(getList(data, "tags"));

@@ -73,7 +73,8 @@ public class BackgroundLangsPanel extends JPanel implements ActionListener, List
 		Background bg = sheet.getBackground();
 		if (bg != null)
 		{
-			if (e.getSource().equals(lang1) || e.getSource().equals(lang2) || e.getSource().equals(lang3))
+			if (lang1.getSelectedItem() != null && e.getSource().equals(lang1) || e.getSource().equals(lang2)
+					|| e.getSource().equals(lang3))
 			{
 				bg.setLanguagesSelected(List.of((Language) lang1.getSelectedItem(), (Language) lang2.getSelectedItem(),
 						(Language) lang3.getSelectedItem()));
@@ -93,9 +94,18 @@ public class BackgroundLangsPanel extends JPanel implements ActionListener, List
 				List<Language> selectedLangs = new ArrayList<>(bg.getLanguagesSelected());
 				if (selectedLangs.isEmpty())
 				{
-					lang1.setSelectedIndex(0);
-					lang2.setSelectedIndex(0);
-					lang3.setSelectedIndex((lang3.getItemCount() > 1 ? 1 : 0));
+					if (lang1.getItemCount() > 0)
+					{
+						lang1.setSelectedIndex(0);
+					}
+					if (lang2.getItemCount() > 0)
+					{
+						lang2.setSelectedIndex(0);
+					}
+					if (lang3.getItemCount() > 0)
+					{
+						lang3.setSelectedIndex((lang3.getItemCount() > 1 ? 1 : 0));
+					}
 				}
 				else
 				{
@@ -119,7 +129,7 @@ public class BackgroundLangsPanel extends JPanel implements ActionListener, List
 	{
 		List<String> langs = new ArrayList<>();
 
-		String speciesHomeworldName = s.getHomeworld() == null ? "" : s.getHomeworld().getName();
+		String speciesHomeworldName = (s == null || s.getHomeworld() == null) ? "" : s.getHomeworld().getName();
 		String charHomeworldName = h == null ? "" : h.getName();
 
 		List<Language> allLanguages = Language.getAllLanguages();
