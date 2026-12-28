@@ -73,7 +73,10 @@ public class ClassPanel extends UIPanel implements ActionListener, ListensForCha
 		splitPane.setOpaque(false);
 		add(splitPane, c);
 
-		classNameSelector.setSelectedIndex(0);
+		if (classNameSelector.getItemCount() > 0)
+		{
+			classNameSelector.setSelectedIndex(0);
+		}
 	}
 
 	@Override

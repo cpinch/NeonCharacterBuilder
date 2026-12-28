@@ -1,6 +1,7 @@
 package ncb.data.loadables;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import org.json.JSONObject;
@@ -10,8 +11,6 @@ import ncb.data.interfaces.HasConfig;
 
 public class VehicleClass implements HasConfig
 {
-	private static int nId = 1;
-	private final int id;
 	private boolean custom = false;
 
 	@Override
@@ -62,13 +61,6 @@ public class VehicleClass implements HasConfig
 
 	public VehicleClass()
 	{
-		this.id = nId++;
-	}
-
-	@Override
-	public int getId()
-	{
-		return id;
 	}
 
 	// Loading
@@ -115,6 +107,7 @@ public class VehicleClass implements HasConfig
 		if (!newName.isBlank())
 		{
 			VehicleClass vc = new VehicleClass();
+			vc.setId(generateId());
 			vc.setName(newName);
 			allVehicleClasses.add(vc);
 			return vc;
@@ -127,9 +120,37 @@ public class VehicleClass implements HasConfig
 		allVehicleClasses.sort((a, b) -> a.getName().compareTo(b.getName()));
 	}
 
+	public static int generateId()
+	{
+		int newId = Collections.max(allVehicleClasses.stream().map(hw -> hw.getId()).toList()) + 1;
+		if (newId > 0)
+		{
+			return newId;
+		}
+		else
+		{
+			return 1;
+		}
+	}
+
 	// Configuration
+	private int id = -1;
 	private String name = "", desc = "";
 	private boolean starship = false;
+
+	@Override
+	public int getId()
+	{
+		return id;
+	}
+
+	public void setId(int id)
+	{
+		updateConfig(this.id, id, (v) ->
+		{
+			this.id = v;
+		});
+	}
 
 	public String getName()
 	{
@@ -175,6 +196,7 @@ public class VehicleClass implements HasConfig
 	{
 		JSONObject json = new JSONObject();
 
+		json = putInt(json, "id", id);
 		json = putStr(json, "name", name);
 		json = putStr(json, "desc", desc);
 		json = putBool(json, "starship", starship);
@@ -185,6 +207,7 @@ public class VehicleClass implements HasConfig
 	@Override
 	public void loadConfig(JSONObject data)
 	{
+		id = data.optInt("id", -1);
 		name = data.getString("name");
 		desc = data.optString("desc", "");
 		starship = data.optBoolean("starship", false);

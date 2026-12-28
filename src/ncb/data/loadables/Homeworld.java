@@ -1,6 +1,7 @@
 package ncb.data.loadables;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import org.json.JSONObject;
@@ -10,8 +11,6 @@ import ncb.data.interfaces.HasConfig;
 
 public class Homeworld implements HasConfig
 {
-	private static int nId = 1;
-	private final int id;
 	private boolean custom = false;
 
 	@Override
@@ -39,13 +38,6 @@ public class Homeworld implements HasConfig
 
 	public Homeworld()
 	{
-		this.id = nId++;
-	}
-
-	@Override
-	public int getId()
-	{
-		return id;
 	}
 
 	public static void loadFromFile(JSONObject data, boolean custom)
@@ -105,6 +97,7 @@ public class Homeworld implements HasConfig
 		if (!newName.isBlank())
 		{
 			Homeworld hw = new Homeworld();
+			hw.setId(generateId());
 			hw.setName(newName);
 			allHomeworlds.add(hw);
 			return hw;
@@ -117,10 +110,38 @@ public class Homeworld implements HasConfig
 		allHomeworlds.sort((a, b) -> a.getName().compareTo(b.getName()));
 	}
 
+	public static int generateId()
+	{
+		int newId = Collections.max(allHomeworlds.stream().map(hw -> hw.getId()).toList()) + 1;
+		if (newId > 0)
+		{
+			return newId;
+		}
+		else
+		{
+			return 1;
+		}
+	}
+
 	// Configuration
+	private int id = -1;
 	private String name = "";
 	private String desc;
 	private final List<String> traits = new ArrayList<>();
+
+	@Override
+	public int getId()
+	{
+		return id;
+	}
+
+	public void setId(int id)
+	{
+		updateConfig(this.id, id, (v) ->
+		{
+			this.id = v;
+		});
+	}
 
 	public String getName()
 	{
@@ -172,6 +193,7 @@ public class Homeworld implements HasConfig
 	{
 		JSONObject json = new JSONObject();
 
+		json = putInt(json, "id", id);
 		json = putStr(json, "name", name);
 		json = putList(json, "traits", traits);
 		json = putStr(json, "desc", desc);
@@ -182,6 +204,7 @@ public class Homeworld implements HasConfig
 	@Override
 	public void loadConfig(JSONObject data)
 	{
+		id = data.optInt("id", -1);
 		name = data.getString("name");
 		traits.clear();
 		traits.addAll(getList(data, "traits"));

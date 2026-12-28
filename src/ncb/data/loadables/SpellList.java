@@ -14,8 +14,6 @@ import ncb.data.interfaces.HasConfig;
 
 public class SpellList implements HasConfig
 {
-	private static int nId = 1;
-	private final int id;
 	private boolean custom = false;
 
 	@Override
@@ -61,13 +59,6 @@ public class SpellList implements HasConfig
 
 	public SpellList()
 	{
-		this.id = nId++;
-	}
-
-	@Override
-	public int getId()
-	{
-		return id;
 	}
 
 	// Loading
@@ -109,6 +100,7 @@ public class SpellList implements HasConfig
 		if (!newName.isBlank())
 		{
 			SpellList sl = new SpellList();
+			sl.setId(generateId());
 			sl.setName(newName);
 			allSpellLists.add(sl);
 			return sl;
@@ -121,9 +113,37 @@ public class SpellList implements HasConfig
 		allSpellLists.sort((a, b) -> a.getName().compareTo(b.getName()));
 	}
 
+	public static int generateId()
+	{
+		int newId = Collections.max(allSpellLists.stream().map(hw -> hw.getId()).toList()) + 1;
+		if (newId > 0)
+		{
+			return newId;
+		}
+		else
+		{
+			return 1;
+		}
+	}
+
 	// Configuration
+	private int id = -1;
 	private String name = "";
 	private final Map<Integer, List<Spell>> spells = new HashMap<>();
+
+	@Override
+	public int getId()
+	{
+		return id;
+	}
+
+	public void setId(int id)
+	{
+		updateConfig(this.id, id, (v) ->
+		{
+			this.id = v;
+		});
+	}
 
 	public String getName()
 	{
@@ -162,7 +182,8 @@ public class SpellList implements HasConfig
 	{
 		JSONObject json = new JSONObject();
 
-		json.put("name", name);
+		json = putInt(json, "id", id);
+		json = putStr(json, "name", name);
 
 		// Custon data object
 		if (!spells.isEmpty())
@@ -186,19 +207,23 @@ public class SpellList implements HasConfig
 	@Override
 	public void loadConfig(JSONObject data)
 	{
+		id = data.optInt("id", -1);
 		name = data.getString("name");
 
-		JSONArray spellArr = data.getJSONArray("levels");
-		for (int i = 0; i < spellArr.length(); i++)
+		JSONArray spellArr = data.optJSONArray("levels");
+		if (spellArr != null)
 		{
-			JSONObject lvlList = spellArr.getJSONObject(i);
+			for (int i = 0; i < spellArr.length(); i++)
+			{
+				JSONObject lvlList = spellArr.getJSONObject(i);
 
-			int level = lvlList.getInt("level");
+				int level = lvlList.getInt("level");
 
-			List<Spell> spells = new ArrayList<>();
-			getObjList(lvlList, "spells").forEach(so -> spells.add(Spell.getFromJSONObject(so)));
+				List<Spell> spells = new ArrayList<>();
+				getObjList(lvlList, "spells").forEach(so -> spells.add(Spell.getFromJSONObject(so)));
 
-			this.spells.put(level, spells);
+				this.spells.put(level, spells);
+			}
 		}
 	}
 

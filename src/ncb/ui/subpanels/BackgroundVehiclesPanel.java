@@ -81,7 +81,10 @@ public class BackgroundVehiclesPanel extends JPanel implements ListensForChanges
 			}
 			else
 			{
-				prof2.setSelectedIndex(0);
+				if (prof2.getItemCount() > 0)
+				{
+					prof2.setSelectedIndex(0);
+				}
 			}
 			if (!vehProfs.isEmpty())
 			{
@@ -91,13 +94,22 @@ public class BackgroundVehiclesPanel extends JPanel implements ListensForChanges
 			}
 			else
 			{
-				prof1.setSelectedIndex(0);
+				if (prof1.getItemCount() > 0)
+				{
+					prof1.setSelectedIndex(0);
+				}
 			}
 		}
 		else
 		{
-			prof1.setSelectedIndex(0);
-			prof2.setSelectedIndex(0);
+			if (prof1.getItemCount() > 0)
+			{
+				prof1.setSelectedIndex(0);
+			}
+			if (prof2.getItemCount() > 0)
+			{
+				prof2.setSelectedIndex(0);
+			}
 		}
 	}
 }

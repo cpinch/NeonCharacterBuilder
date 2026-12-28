@@ -20,19 +20,10 @@ public class Prereq implements HasConfig
 			spellcast = "Spellcaster";
 	public static final List<String> prereqTypes = List.of(clsLvl, chrLvl, pSel, hTrait, ablScore, armor, spellcast);
 
-	private static int nId = 1;
-	private final int id;
 	private Customizable parent;
 
 	public Prereq()
 	{
-		this.id = nId++;
-	}
-
-	@Override
-	public int getId()
-	{
-		return id;
 	}
 
 	@Override
@@ -101,12 +92,27 @@ public class Prereq implements HasConfig
 	}
 
 	// Configuration
+	private int id = -1;
 	private String type = clsLvl;
 	private final List<String> reqHwTrait = new ArrayList<>();
 	private String reqClassName = "", reqFeatureName = "";
 	private final List<Ability> reqAbls = new ArrayList<>();
 	private ArmorTraining reqArmor = null;
 	private int reqVal = 0;
+
+	@Override
+	public int getId()
+	{
+		return id;
+	}
+
+	public void setId(int id)
+	{
+		updateConfig(this.id, id, (v) ->
+		{
+			this.id = v;
+		});
+	}
 
 	public String getType()
 	{
@@ -206,6 +212,7 @@ public class Prereq implements HasConfig
 	{
 		JSONObject json = new JSONObject();
 
+		json = putInt(json, "id", id);
 		json = putStr(json, "type", type);
 
 		switch (type)
@@ -234,6 +241,7 @@ public class Prereq implements HasConfig
 	@Override
 	public void loadConfig(JSONObject data)
 	{
+		id = data.optInt("id", -1);
 		type = data.optString("type", "");
 
 		reqHwTrait.clear();

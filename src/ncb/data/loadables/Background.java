@@ -1,6 +1,7 @@
 package ncb.data.loadables;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import org.json.JSONObject;
@@ -104,6 +105,7 @@ public class Background extends Feature
 	public static Background addNewBackground(String name)
 	{
 		Background b = new Background();
+		b.setId(generateId());
 		b.setName(name);
 		allBackgrounds.add(b);
 		return b;
@@ -112,6 +114,19 @@ public class Background extends Feature
 	public static void sortAll()
 	{
 		allBackgrounds.sort((a, b) -> a.getName().compareTo(b.getName()));
+	}
+
+	public static int generateId()
+	{
+		int newId = Collections.max(allBackgrounds.stream().map(hw -> hw.getId()).toList()) + 1;
+		if (newId > 0)
+		{
+			return newId;
+		}
+		else
+		{
+			return 1;
+		}
 	}
 
 	// Configuration

@@ -1,6 +1,7 @@
 package ncb.data.loadables;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import org.json.JSONObject;
@@ -190,6 +191,7 @@ public class Selectable extends Feature
 		if (!name.isBlank())
 		{
 			Selectable newSel = new Selectable();
+			newSel.setId(generateId());
 			newSel.setName(name);
 			newSel.type = "New Selectable";
 			allSelectables.add(newSel);
@@ -201,6 +203,19 @@ public class Selectable extends Feature
 	public static void sortAll()
 	{
 		allSelectables.sort((a, b) -> a.getName().compareTo(b.getName()));
+	}
+
+	public static int generateId()
+	{
+		int newId = Collections.max(allSelectables.stream().map(hw -> hw.getId()).toList()) + 1;
+		if (newId > 0)
+		{
+			return newId;
+		}
+		else
+		{
+			return 1;
+		}
 	}
 
 	// Configuration

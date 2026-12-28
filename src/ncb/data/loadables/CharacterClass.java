@@ -104,9 +104,9 @@ public class CharacterClass extends Feature
 	}
 
 	@Override
-	public List<Spell> getSpellsSelected()
+	public List<Spell> getSpecificSpellsSelected()
 	{
-		List<Spell> spells = super.getSpellsSelected();
+		List<Spell> spells = super.getSpecificSpellsSelected();
 		if (isSpellcaster())
 		{
 			spells.addAll(classSpells.getAllSelectedSpells(level));
@@ -242,11 +242,25 @@ public class CharacterClass extends Feature
 		if (!newName.isBlank())
 		{
 			CharacterClass cc = new CharacterClass();
+			cc.setId(generateId());
 			cc.setName(newName);
 			allClasses.add(cc);
 			return cc;
 		}
 		return null;
+	}
+
+	public static int generateId()
+	{
+		int newId = Collections.max(allClasses.stream().map(hw -> hw.getId()).toList()) + 1;
+		if (newId > 0)
+		{
+			return newId;
+		}
+		else
+		{
+			return 1;
+		}
 	}
 
 	// Configuration
@@ -698,25 +712,47 @@ public class CharacterClass extends Feature
 		for (int i = 0; i < featureData.size(); i++)
 		{
 			JSONObject f = featureData.get(i);
+			int fid = f.optInt("id", -1);
 			String fname = f.getString("fname");
 			int flvl = f.getInt("flvl");
-			Feature f2 = classFeatures.get(i);
-			if (f2.getName().equals(fname) && f2.getLevel() == flvl)
-			{
-				f2.loadState(f.getJSONObject("fstate"));
-			}
-			else
-			{
-				System.err.println(
-						"Configuration and state mismatch, this character was saved with a different dataset. Mapping by name/level, which is less accurate.");
 
-				for (Feature f3 : classFeatures)
+			// First try to match by id if possible
+			if (fid > 0)
+			{
+				boolean found = false;
+				for (Feature f2 : classFeatures)
 				{
-					if (f3.getName().equals(fname) && f3.getLevel() == flvl)
+					if (f2.getId() == fid)
 					{
-						f3.loadState(f.getJSONObject("fstate"));
+						f2.loadState(f.getJSONObject("fstate"));
+						found = true;
 						break;
 					}
+				}
+				if (found)
+				{
+					continue;
+				}
+			}
+
+			// If id is not available, match by index if possible
+			Feature f3 = classFeatures.get(i);
+			if (f3.getName().equals(fname) && f3.getLevel() == flvl)
+			{
+				f3.loadState(f.getJSONObject("fstate"));
+				continue;
+			}
+
+			// Final fallback, match by name/level
+			System.err.println(
+					"Configuration and state mismatch, this character was saved with a different dataset. Mapping by name/level, which is less accurate.");
+
+			for (Feature f4 : classFeatures)
+			{
+				if (f4.getName().equals(fname) && f4.getLevel() == flvl)
+				{
+					f4.loadState(f.getJSONObject("fstate"));
+					break;
 				}
 			}
 		}

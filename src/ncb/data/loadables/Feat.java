@@ -2,6 +2,7 @@ package ncb.data.loadables;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -170,6 +171,7 @@ public class Feat extends Selectable
 		if (!newName.isBlank())
 		{
 			Feat ft = new Feat();
+			ft.setId(generateId());
 			ft.setName(newName);
 			allFeats.add(ft);
 			return ft;
@@ -180,6 +182,19 @@ public class Feat extends Selectable
 	public static void sortAll()
 	{
 		allFeats.sort((a, b) -> a.getName().compareTo(b.getName()));
+	}
+
+	public static int generateId()
+	{
+		int newId = Collections.max(allFeats.stream().map(hw -> hw.getId()).toList()) + 1;
+		if (newId > 0)
+		{
+			return newId;
+		}
+		else
+		{
+			return 1;
+		}
 	}
 
 	// Configuration

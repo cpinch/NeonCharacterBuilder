@@ -92,7 +92,7 @@ public class FeaturePanel extends CollapsablePanel implements ActionListener, Li
 			UILib.addLabel(bodyPanel, "Extra HP " + feature.getExtraHPLvl1(), c);
 			c.gridy++;
 		}
-		if (feature.getExtraHPPerLevel() > 0) // TODO - combine this and extra hp level 1? For display/setting at least?
+		if (feature.getExtraHPPerLevel() > 0)
 		{
 			UILib.addLabel(bodyPanel, "Extra HP per Level " + feature.getExtraHPPerLevel(), c);
 			c.gridy++;
@@ -296,22 +296,21 @@ public class FeaturePanel extends CollapsablePanel implements ActionListener, Li
 		}
 		if (!feature.getSpecificSpellChoices().isEmpty())
 		{
-			// TODO - Do we need to listen for spell changes for loading?
+			PropertyListener.listenForChanges(PropertyListener.SPELLS, this);
 			specificSpellOptions = UILib.getComboBox(feature.getSpecificSpellChoices().toArray(new Spell[0]), this);
 			UILib.addLabeledComponent(bodyPanel, "Select Spell:", specificSpellOptions, c);
 			c.gridy++;
-			if (feature.getLanguagesSelected().isEmpty())
+			if (feature.getSpecificSpellsSelected().isEmpty())
 			{
 				specificSpellOptions.setSelectedIndex(0);
 			}
 			else
 			{
-				specificSpellOptions.setSelectedItem(feature.getSpecificSpellChoices().get(0));
+				specificSpellOptions.setSelectedItem(feature.getSpecificSpellsSelected().get(0));
 			}
 		}
 		if (!feature.getSkillsWAblSkills().isEmpty())
 		{
-			// TODO - Do we need to listen for skills with abilities changes for loading?
 			List<Skill> skillOpts = feature.getSkillsWAblSkills();
 			Ability abl = feature.getSkillsWAblAbility();
 			if (skillOpts.contains(Skill.Any))
@@ -370,7 +369,6 @@ public class FeaturePanel extends CollapsablePanel implements ActionListener, Li
 		}
 		if (feature.getVehicleSelectionType() != VehicleSelectionType.NONE)
 		{
-			// TODO - Do we need to listen for vehicle changes for loading?
 			vehicleOptions = UILib.getComboBox(
 					feature.getVehicleSelectionType().getValidVehicleClasses().toArray(new VehicleClass[0]), this);
 			UILib.addLabeledComponent(bodyPanel, "Vehicle Prof: ", vehicleOptions, c);
@@ -421,7 +419,6 @@ public class FeaturePanel extends CollapsablePanel implements ActionListener, Li
 		}
 		if (feature.getLanguageSelectionCount() > 0)
 		{
-			// TODO - Do we need to listen for language changes for loading?
 			PropertyListener.listenForChanges(PropertyListener.LANGUAGES, this);
 			JPanel langsPanel = new JPanel();
 			langsPanel.setOpaque(false);
@@ -516,7 +513,7 @@ public class FeaturePanel extends CollapsablePanel implements ActionListener, Li
 		}
 		else if (e.getSource().equals(specificSpellOptions))
 		{
-			feature.setChosenSpell((Spell) specificSpellOptions.getSelectedItem());
+			feature.selectSpecificSpell((Spell) specificSpellOptions.getSelectedItem());
 		}
 		else if (e.getSource().equals(skillWAbilityOptions))
 		{
@@ -737,6 +734,11 @@ public class FeaturePanel extends CollapsablePanel implements ActionListener, Li
 				resistanceOptions.removeActionListener(this);
 				resistanceOptions.setSelectedItem(feature.getResistancesSelected().get(0));
 				resistanceOptions.addActionListener(this);
+			break;
+			case PropertyListener.SPELLS:
+				specificSpellOptions.removeActionListener(this);
+				specificSpellOptions.setSelectedItem(feature.getSpecificSpellChoices().get(0));
+				specificSpellOptions.addActionListener(this);
 			break;
 		}
 	}

@@ -248,7 +248,7 @@ public class AbilityPanel extends UIPanel implements ListensForChanges
 
 	private static List<Ability> getSpellcastingAbilityOptions(CharacterSheet sheet)
 	{
-		if (sheet.getCharClass().isSpellcaster())
+		if (sheet.getCharClass() != null && sheet.getCharClass().isSpellcaster())
 		{
 			return List.of(sheet.getCharClass().getSpellcastingAbility());
 		}

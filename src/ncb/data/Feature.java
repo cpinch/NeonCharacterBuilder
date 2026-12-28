@@ -36,9 +36,6 @@ import ncb.main.PropertyListener;
 //- Duplication constructor at bottom of file
 public class Feature implements AlertsChanges, HasState, HasConfig, GetAll, Cloneable
 {
-	// Setup stuff
-	private static int nId = 1;
-	private final int id;
 	private PropertyChangeSupport pcs = new PropertyChangeSupport(this);
 	private Customizable parent;
 
@@ -94,7 +91,6 @@ public class Feature implements AlertsChanges, HasState, HasConfig, GetAll, Clon
 	public Feature()
 	{
 		super();
-		this.id = nId++;
 		addPropertyChangeListener(PropertyListener.getListener());
 	}
 
@@ -102,12 +98,6 @@ public class Feature implements AlertsChanges, HasState, HasConfig, GetAll, Clon
 	{
 		this();
 		this.name = name;
-	}
-
-	@Override
-	public int getId()
-	{
-		return id;
 	}
 
 	@Override
@@ -151,6 +141,7 @@ public class Feature implements AlertsChanges, HasState, HasConfig, GetAll, Clon
 	}
 
 	// Configuration
+	private int id = -1;
 	private String name = "";
 	private int level = 1;
 	private String text = "";
@@ -197,6 +188,20 @@ public class Feature implements AlertsChanges, HasState, HasConfig, GetAll, Clon
 	private final List<AbilityIncrease> increasesAbilities = new ArrayList<>();
 	private final List<AbilityIncrease> abilityIncreaseOptions = new ArrayList<>();
 	private final List<SpellList> addExtraSpellLists = new ArrayList<>();
+
+	@Override
+	public int getId()
+	{
+		return id;
+	}
+
+	public void setId(int id)
+	{
+		updateConfig(this.id, id, (v) ->
+		{
+			this.id = v;
+		});
+	}
 
 	public String getName()
 	{
@@ -740,6 +745,13 @@ public class Feature implements AlertsChanges, HasState, HasConfig, GetAll, Clon
 		});
 	}
 
+	public List<Spell> getSpellsChosen()
+	{
+		List<Spell> chosen = new ArrayList<>();
+		spellChoices.values().forEach(scs -> scs.forEach(sc -> chosen.add(sc.getSpell())));
+		return chosen;
+	}
+
 	public List<Feature> getUpgrades()
 	{
 		return new ArrayList<>(upgrades);
@@ -887,6 +899,7 @@ public class Feature implements AlertsChanges, HasState, HasConfig, GetAll, Clon
 	{
 		JSONObject json = new JSONObject();
 
+		json = putInt(json, "id", id);
 		json = putStr(json, "name", name);
 		json = putInt(json, "level", level);
 		json = putStr(json, "text", text);
@@ -900,7 +913,10 @@ public class Feature implements AlertsChanges, HasState, HasConfig, GetAll, Clon
 		json = putObjList(json, "weapons", weaponProfs.stream().map(w -> w.getConfig()).toList());
 		json = putList(json, "tools", tools.stream().map(t -> t.getName()).toList());
 		json = putList(json, "toolOpts", toolOptions);
-		json = putStr(json, "vehSelType", vehSelType.name());
+		if (vehSelType != VehicleSelectionType.NONE)
+		{
+			json = putStr(json, "vehSelType", vehSelType.name());
+		}
 		json = putList(json, "armor", armorTrains);
 		json = putList(json, "skills", skillProfs);
 		json = putList(json, "skillExps", skillExps);
@@ -959,6 +975,7 @@ public class Feature implements AlertsChanges, HasState, HasConfig, GetAll, Clon
 	@Override
 	public void loadConfig(JSONObject data)
 	{
+		id = data.optInt("id", -1);
 		name = data.getString("name");
 		level = data.optInt("level", 1); // Level defaults to 1 instead of the typical 0
 		text = data.optString("text", "");
@@ -971,7 +988,13 @@ public class Feature implements AlertsChanges, HasState, HasConfig, GetAll, Clon
 		saveProfs.clear();
 		saveProfs.addAll(getList(data, "saves").stream().map(s -> Ability.valueOf(s)).toList());
 		weaponProfs.clear();
-		weaponProfs.addAll(getObjList(data, "weapons").stream().map(weps -> new WeaponProf(weps)).toList());
+		try
+		{
+			weaponProfs.addAll(getObjList(data, "weapons").stream().map(weps -> new WeaponProf(weps)).toList());
+		}
+		catch (Exception e)
+		{
+		} // Old weapon profs, discard
 		tools.clear();
 		tools.addAll(getList(data, "tools").stream().map(s -> Tool.getByName(s)).toList());
 		toolOptions.clear();
@@ -1084,8 +1107,8 @@ public class Feature implements AlertsChanges, HasState, HasConfig, GetAll, Clon
 	private final List<VehicleClass> vehicleProfsSelected = new ArrayList<>();
 	private Selectable selected;
 	private Feat feat;
-	private Spell chosenSpell;
 	private Skill skillWAblSelected = null;
+	private Spell specificSpellChosen;
 	private final List<AbilityIncrease> abilityIncreasesSelected = new ArrayList<>();
 
 	public List<DamageType> getResistancesSelected()
@@ -1336,48 +1359,34 @@ public class Feature implements AlertsChanges, HasState, HasConfig, GetAll, Clon
 		}
 	}
 
-	public Spell getChosenSpell()
+	public void selectSpecificSpell(Spell s)
 	{
 		if (isCopy)
 		{
-			return original.getChosenSpell();
+			original.selectSpecificSpell(s);
 		}
 		else
 		{
-			return chosenSpell;
-		}
-	}
-
-	public void setChosenSpell(Spell s)
-	{
-		if (isCopy)
-		{
-			original.setChosenSpell(s);
-		}
-		else
-		{
-			updateWithAlert(chosenSpell, s, (v) ->
+			updateWithAlert(specificSpellChosen, s, (v) ->
 			{
-				this.chosenSpell = v;
+				specificSpellChosen = v;
 			}, PropertyListener.SPELLS);
 		}
 	}
 
-	public List<Spell> getSpellsSelected()
+	public List<Spell> getSpecificSpellsSelected()
 	{
 		if (isCopy)
 		{
-			return original.getSpellsSelected();
+			return original.getSpecificSpellsSelected();
 		}
 		else
 		{
 			List<Spell> s = new ArrayList<>();
-
-			if (chosenSpell != null)
+			if (specificSpellChosen != null)
 			{
-				s.add(chosenSpell);
+				s.add(specificSpellChosen);
 			}
-
 			return s;
 		}
 	}
@@ -1464,9 +1473,9 @@ public class Feature implements AlertsChanges, HasState, HasConfig, GetAll, Clon
 			ftObj.put("state", feat.saveState());
 			json = putObj(json, "feat", ftObj);
 		}
-		if (chosenSpell != null)
+		if (specificSpellChosen != null)
 		{
-			json = putObj(json, "chosenSpell", Spell.saveToJSONObject(chosenSpell));
+			json = putObj(json, "specificSpellChosen", Spell.saveToJSONObject(specificSpellChosen));
 		}
 		if (skillWAblSelected != null)
 		{
@@ -1477,6 +1486,20 @@ public class Feature implements AlertsChanges, HasState, HasConfig, GetAll, Clon
 			json = putList(json, "abilityIncreases",
 					abilityIncreasesSelected.stream().map(ai -> ai.getAbility().toString()).toList());
 		}
+		List<JSONObject> spellsChosen = new ArrayList<>();
+		for (Map.Entry<Integer, List<SpellChoice>> scs : spellChoices.entrySet())
+		{
+			JSONObject choice = new JSONObject();
+			choice.put("level", scs.getKey());
+			JSONArray selections = new JSONArray();
+			for (SpellChoice sc : scs.getValue())
+			{
+				selections.put(Spell.saveToJSONObject(sc.getSpell()));
+			}
+			choice.put("selections", selections);
+			spellsChosen.add(choice);
+		}
+		json = putObjList(json, "spellsChosen", spellsChosen);
 
 		return json;
 	}
@@ -1508,10 +1531,10 @@ public class Feature implements AlertsChanges, HasState, HasConfig, GetAll, Clon
 			ft.loadState(featObj.getJSONObject("state"));
 			setFeat(ft);
 		}
-		JSONObject spellObj = data.optJSONObject("chosenSpell");
-		if (spellObj != null)
+		JSONObject specificSpell = data.optJSONObject("specificSpellChosen");
+		if (specificSpell != null)
 		{
-			setChosenSpell(Spell.getFromJSONObject(spellObj));
+			selectSpecificSpell(Spell.getFromJSONObject(specificSpell));
 		}
 		String skillWAblSelectedName = data.optString("skillWAbl");
 		if (!skillWAblSelectedName.isBlank())
@@ -1530,6 +1553,16 @@ public class Feature implements AlertsChanges, HasState, HasConfig, GetAll, Clon
 			}
 			return abilityIncreaseOptions.get(0);
 		}).toList());
+		getObjList(data, "spellsChosen").forEach((choice) ->
+		{
+			int level = choice.getInt("level");
+			List<SpellChoice> sc = spellChoices.get(level);
+			List<JSONObject> spellsSelected = getObjList(choice, "selections");
+			for (int i = 0; i < sc.size() && i < spellsSelected.size(); i++)
+			{
+				sc.get(i).setSpell(Spell.getFromJSONObject(spellsSelected.get(i)));
+			}
+		});
 	}
 
 	public Feature(Feature original)

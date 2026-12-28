@@ -139,13 +139,14 @@ public class SummaryPanel extends UIPanel implements ActionListener, ListensForC
 		}
 		text.append("<br>");
 		text.append("Class: ");
-		text.append(sheet.getCharClass().getName());
+		text.append(sheet.getCharClass() == null ? "" : sheet.getCharClass().getName());
 		text.append("<br>");
 		text.append("Species: ");
-		text.append(sheet.getSpecies().getName());
+		text.append(sheet.getSpecies() == null ? "" : sheet.getSpecies().getName());
 		text.append("<br>");
 		text.append("Homeworld: ");
-		text.append(sheet.getBackground().getHomeworld() == null ? "" : sheet.getBackground().getHomeworld().getName());
+		text.append((sheet.getBackground() == null || sheet.getBackground().getHomeworld() == null) ? ""
+				: sheet.getBackground().getHomeworld().getName());
 		text.append("<br><br>");
 
 		if (hasInvalidBackgroundIncreases)
@@ -257,10 +258,10 @@ public class SummaryPanel extends UIPanel implements ActionListener, ListensForC
 		text.append(String.join(", ", sheet.getAllFeats().stream().map(f -> f.getName()).toList()));
 		text.append("<br>");
 		text.append("Equipment: ");
-		text.append(sheet.getCharClass().getEquipmentItems());
+		text.append(sheet.getCharClass() == null ? "" : sheet.getCharClass().getEquipmentItems());
 		text.append("<br>");
 		text.append("Notes: ");
-		text.append(sheet.getCharClass().getEquipmentNotes());
+		text.append(sheet.getCharClass() == null ? "" : sheet.getCharClass().getEquipmentNotes());
 		text.append("<br>");
 		text.append("Languages: ");
 		text.append(String.join(", ", sheet.getAllLanguages().stream().map(l -> l.toString()).toList()));
