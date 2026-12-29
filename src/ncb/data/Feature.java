@@ -179,7 +179,7 @@ public class Feature implements AlertsChanges, HasState, HasConfig, GetAll, Clon
 	private boolean optFeatIgnoreReqs = false;
 	private final Map<String, DamageType> resistanceByHomeworldTrait = new HashMap<>();
 	private final Map<Skill, Ability> skillsAddExtraAbility = new HashMap<>();
-	private final Map<Integer, List<SpellChoice>> spellChoices = new HashMap<>();
+	private final Map<Integer, List<SpellChoice>> spellChoices = new HashMap<>(); // TODO Split this config and state
 	private final List<Feature> upgrades = new ArrayList<>();
 	private final List<Ability> initAbilities = new ArrayList<>();
 	private final List<Skill> skillsOptsToAddExtraAbl = new ArrayList<>();

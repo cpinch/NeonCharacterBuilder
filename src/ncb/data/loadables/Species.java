@@ -353,6 +353,10 @@ public class Species extends Feature
 		json = putObjList(json, "features", traits.stream().map(f ->
 		{
 			JSONObject d = new JSONObject();
+			if (f.getId() > 0)
+			{
+				d.put("id", f.getId());
+			}
 			d.put("fname", f.getName());
 			d.put("flvl", f.getLevel());
 			d.put("fstate", f.saveState());

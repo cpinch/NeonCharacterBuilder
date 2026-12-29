@@ -309,7 +309,12 @@ public class Selectable extends Feature
 		json = putObjList(json, "features", features.stream().map(f ->
 		{
 			JSONObject fState = new JSONObject();
+			if (f.getId() > 0)
+			{
+				fState.put("id", f.getId());
+			}
 			fState.put("name", f.getName());
+			fState.put("lvl", f.getLevel());
 			fState.put("state", f.saveState());
 			return fState;
 		}).toList());
@@ -322,18 +327,54 @@ public class Selectable extends Feature
 	{
 		super.loadState(data);
 
-		getObjList(data, "features").forEach(f ->
+		List<JSONObject> featureData = getObjList(data, "features");
+		for (int i = 0; i < featureData.size(); i++)
 		{
-			String name = f.getString("name");
-			for (Feature fe : features)
+			JSONObject f = featureData.get(i);
+			int fid = f.optInt("id", -1);
+			String fname = f.getString("name");
+			int flvl = f.getInt("lvl");
+
+			// First try to match by id if possible
+			if (fid > 0)
 			{
-				if (fe.getName().equals(name))
+				boolean found = false;
+				for (Feature f2 : features)
 				{
-					fe.loadState(f.getJSONObject("state"));
+					if (f2.getId() == fid)
+					{
+						f2.loadState(f.getJSONObject("state"));
+						found = true;
+						break;
+					}
+				}
+				if (found)
+				{
+					continue;
+				}
+			}
+
+			// If id is not available, match by index if possible
+			Feature f3 = features.get(i);
+			if (f3.getName().equals(fname) && f3.getLevel() == flvl)
+			{
+				f3.loadState(f.getJSONObject("state"));
+				continue;
+			}
+
+			// Final fallback, match by name/level
+			System.err.println(
+					"Configuration and state mismatch, this character was saved with a different dataset. Mapping by name/level, which is less accurate.");
+
+			for (Feature f4 : features)
+			{
+				if (f4.getName().equals(fname) && f4.getLevel() == flvl)
+				{
+					f4.loadState(f.getJSONObject("state"));
 					break;
 				}
 			}
-		});
+		}
 	}
 
 	@Override

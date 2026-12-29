@@ -14,6 +14,7 @@ public class PropertyLinkedComboBox extends JComboBox<String> implements HasLink
 
 	private final Supplier<String> getter;
 	private final Consumer<String> setter;
+	private Supplier<String> tooltipSupplier = null;
 
 	public PropertyLinkedComboBox(List<String> opts, Supplier<String> getter, Consumer<String> setter)
 	{
@@ -35,10 +36,23 @@ public class PropertyLinkedComboBox extends JComboBox<String> implements HasLink
 	public void updateValue()
 	{
 		setSelectedItem(getter.get());
+		if (tooltipSupplier != null)
+		{
+			setToolTipText(tooltipSupplier.get());
+		}
 	}
 
 	private void setValue()
 	{
 		setter.accept((String) getSelectedItem());
+		if (tooltipSupplier != null)
+		{
+			setToolTipText(tooltipSupplier.get());
+		}
+	}
+
+	public void setTooltipGetter(Supplier<String> tooltipSupplier)
+	{
+		this.tooltipSupplier = tooltipSupplier;
 	}
 }
