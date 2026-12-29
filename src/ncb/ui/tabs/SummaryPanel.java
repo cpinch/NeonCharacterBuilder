@@ -60,6 +60,7 @@ public class SummaryPanel extends UIPanel implements ActionListener, ListensForC
 		PropertyListener.listenForChanges(PropertyListener.SPECIES, this);
 		PropertyListener.listenForChanges(PropertyListener.SPELLS, this);
 		PropertyListener.listenForChanges(PropertyListener.SUBCLASS, this);
+		PropertyListener.listenForChanges(PropertyListener.TOOLPROFS, this);
 		PropertyListener.listenForChanges(PropertyListener.VEHPROFS, this);
 
 		setLayout(new BorderLayout());

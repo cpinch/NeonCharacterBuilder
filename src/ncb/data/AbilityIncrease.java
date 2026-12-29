@@ -83,6 +83,14 @@ public class AbilityIncrease implements HasConfig
 	@Override
 	public String toString()
 	{
-		return a.toString() + " (max " + max + ")";
+		return a.toString() + "+" + amount + " (max " + max + ")";
+	}
+
+	public static AbilityIncrease fromString(String s)
+	{
+		Ability a = Ability.valueOf(s.substring(0, s.indexOf("+")).trim());
+		int amount = Integer.parseInt(s.substring(s.indexOf("+") + 1, s.indexOf("(")).trim());
+		int max = Integer.parseInt(s.substring(s.indexOf("(max") + 4, s.indexOf(")")).trim());
+		return new AbilityIncrease(a, amount, max);
 	}
 }

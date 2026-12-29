@@ -9,10 +9,13 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 import javax.swing.ComboBoxModel;
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.JComboBox;
+import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 
@@ -36,6 +39,8 @@ import ncb.main.PropertyListener;
 import ncb.ui.CollapsablePanel;
 import ncb.ui.ListensForChanges;
 import ncb.ui.UILib;
+import ncb.ui.DataEditor.HasLinkedProperty;
+import ncb.ui.DataEditor.PropertyLinkedComboBox;
 
 public class FeaturePanel extends CollapsablePanel implements ActionListener, ListensForChanges
 {
@@ -45,19 +50,14 @@ public class FeaturePanel extends CollapsablePanel implements ActionListener, Li
 
 	private final CharacterSheet sheet;
 	private final Feature feature;
-
-	private final List<JComboBox<Skill>> skillOptions = new ArrayList<>();
-	private JComboBox<DamageType> resistanceOptions;
-	private final List<JComboBox<Skill>> skillExpertOptions = new ArrayList<>();
-	private final List<JComboBox<Language>> langOptions = new ArrayList<>();
+	private final List<HasLinkedProperty> linkedProperties = new ArrayList<>();
 	private JComboBox<SelectableNameAndType> selectableOptions;
 	private SelectablePanel selectablePanel;
-	private JComboBox<Spell> specificSpellOptions;
 	private JLabel resLabel;
+	private final List<JComboBox<Skill>> skillOptions = new ArrayList<>();
+	private final List<JComboBox<Skill>> skillExpertOptions = new ArrayList<>();
+	private final List<JComboBox<Language>> langOptions = new ArrayList<>();
 	private JComboBox<Skill> skillWAbilityOptions;
-	private JComboBox<AbilityIncrease> ablIncOptions;
-	private JComboBox<VehicleClass> vehicleOptions;
-	private JComboBox<Tool> toolOptions;
 
 	public FeaturePanel(CharacterSheet sheet, Feature feature, boolean startCollapsed)
 	{
@@ -73,7 +73,7 @@ public class FeaturePanel extends CollapsablePanel implements ActionListener, Li
 		UILib.addLabel(headerPanel, feature.getName(), c).putClientProperty(FlatClientProperties.STYLE, "font: bold");
 		c.gridy++;
 
-		// Basic
+		// Just text
 		if (!feature.getText().isBlank())
 		{
 			c.weighty = 1;
@@ -107,8 +107,6 @@ public class FeaturePanel extends CollapsablePanel implements ActionListener, Li
 			UILib.addLabel(bodyPanel, "Gives Proficincy Bonus to Initiative.", c);
 			c.gridy++;
 		}
-
-		// List
 		if (!feature.getSaveProfs().isEmpty())
 		{
 			UILib.addLabel(bodyPanel,
@@ -251,23 +249,21 @@ public class FeaturePanel extends CollapsablePanel implements ActionListener, Li
 		}
 		// abilitiesToAC always has accompanying text, so we don't show it
 
-		// Single Selections
+		// Interactable options (selections)
 		if (!feature.getResistanceOptions().isEmpty())
 		{
 			PropertyListener.listenForChanges(PropertyListener.RESISTANCES, this);
-			resistanceOptions = UILib.getComboBox(feature.getResistanceOptions().toArray(new DamageType[0]), this);
-			UILib.addLabeledComponent(bodyPanel, "Resistance: ", resistanceOptions, c);
+			addComboBox(bodyPanel, "Resistance: ",
+					feature.getResistanceOptions().stream().map(dt -> dt.toString()).toList(),
+					/* Getter */
+					() -> (feature.getResistancesSelected().isEmpty()
+							|| feature.getResistancesSelected().get(0) == null)
+									? feature.getResistanceOptions().get(0).toString()
+									: feature.getResistancesSelected().get(0).toString(),
+					/* Setter */
+					(s) -> feature.setResistancesSelected(List.of(DamageType.typeFromStr(s))), c);
 			c.gridy++;
-			if (feature.getResistancesSelected().isEmpty() || feature.getResistancesSelected().get(0) == null)
-			{
-				resistanceOptions.setSelectedIndex(0);
-			}
-			else
-			{
-				resistanceOptions.setSelectedItem(feature.getResistancesSelected().get(0));
-			}
 		}
-
 		if (!feature.getFeatTraitName().isBlank() || !feature.getSelectableName().isBlank()
 				|| !feature.getSpecificFeatNames().isEmpty() || feature.isAbilityScoreIncrease())
 		{
@@ -297,17 +293,16 @@ public class FeaturePanel extends CollapsablePanel implements ActionListener, Li
 		if (!feature.getSpecificSpellChoices().isEmpty())
 		{
 			PropertyListener.listenForChanges(PropertyListener.SPELLS, this);
-			specificSpellOptions = UILib.getComboBox(feature.getSpecificSpellChoices().toArray(new Spell[0]), this);
-			UILib.addLabeledComponent(bodyPanel, "Select Spell:", specificSpellOptions, c);
+			addComboBox(bodyPanel, "Select Spell: ",
+					feature.getSpecificSpellChoices().stream().map(sp -> sp.getName()).toList(),
+					/* Getter */
+					() -> (feature.getSpecificSpellsSelected().isEmpty()
+							|| feature.getSpecificSpellsSelected().get(0) == null)
+									? feature.getSpecificSpellChoices().get(0).toString()
+									: feature.getSpecificSpellsSelected().get(0).toString(),
+					/* Setter */
+					(s) -> feature.selectSpecificSpell(Spell.getByName(s)), c);
 			c.gridy++;
-			if (feature.getSpecificSpellsSelected().isEmpty())
-			{
-				specificSpellOptions.setSelectedIndex(0);
-			}
-			else
-			{
-				specificSpellOptions.setSelectedItem(feature.getSpecificSpellsSelected().get(0));
-			}
 		}
 		if (!feature.getSkillsWAblSkills().isEmpty())
 		{
@@ -334,18 +329,28 @@ public class FeaturePanel extends CollapsablePanel implements ActionListener, Li
 		if (!feature.getAbilityIncreaseOptions().isEmpty())
 		{
 			PropertyListener.listenForChanges(PropertyListener.ABILITYSCOREINC, this);
-			ablIncOptions = UILib.getComboBox(feature.getAbilityIncreaseOptions().toArray(new AbilityIncrease[0]),
-					this);
-			UILib.addLabeledComponent(bodyPanel, "Increase Ability: ", ablIncOptions, c);
+			addComboBox(bodyPanel, "Increase Ability: ",
+					feature.getAbilityIncreaseOptions().stream().map(a -> a.toString()).toList(),
+					/* Getter */
+					() -> (feature.getAbilityIncreasesSelected().isEmpty()
+							|| feature.getAbilityIncreasesSelected().get(0) == null)
+									? feature.getAbilityIncreaseOptions().get(0).toString()
+									: feature.getAbilityIncreasesSelected().get(0).toString(),
+					/* Setter */
+					(s) ->
+					{
+						AbilityIncrease sel = AbilityIncrease.fromString(s);
+						for (AbilityIncrease a : feature.getAbilityIncreaseOptions())
+						{
+							if (a.getAbility().equals(sel.getAbility()) && a.getAmount() == sel.getAmount()
+									&& a.getMax() == sel.getMax())
+							{
+								feature.setAbilityIncreasesSelected(List.of(a));
+								break;
+							}
+						}
+					}, c);
 			c.gridy++;
-			if (feature.getAbilityIncreasesSelected().isEmpty())
-			{
-				ablIncOptions.setSelectedIndex(0);
-			}
-			else
-			{
-				ablIncOptions.setSelectedItem(feature.getAbilityIncreasesSelected().get(0));
-			}
 		}
 		if (!feature.getToolOptions().isEmpty())
 		{
@@ -355,32 +360,31 @@ public class FeaturePanel extends CollapsablePanel implements ActionListener, Li
 			{
 				validTools.addAll(Tool.getToolsForOption(opt));
 			}
-			toolOptions = UILib.getComboBox(validTools.toArray(new Tool[0]), this);
-			UILib.addLabeledComponent(bodyPanel, "Tool Profs: ", toolOptions, c);
+			addComboBox(bodyPanel, "Tool Profs: ", validTools.stream().map(t -> t.getName()).toList(),
+					/* Getter */
+					() -> (feature.getToolProfsSelected().isEmpty() || feature.getToolProfsSelected().get(0) == null)
+							? validTools.get(0).getName()
+							: feature.getToolProfsSelected().get(0).getName(),
+					/* Setter */
+					(s) -> feature.setToolProfsSelected(List.of(Tool.getByName(s))), c);
 			c.gridy++;
-			if (feature.getToolProfsSelected().isEmpty() || feature.getToolProfsSelected().get(0) == null)
-			{
-				toolOptions.setSelectedIndex(0);
-			}
-			else
-			{
-				toolOptions.setSelectedItem(feature.getToolProfsSelected().get(0));
-			}
 		}
 		if (feature.getVehicleSelectionType() != VehicleSelectionType.NONE)
 		{
-			vehicleOptions = UILib.getComboBox(
-					feature.getVehicleSelectionType().getValidVehicleClasses().toArray(new VehicleClass[0]), this);
-			UILib.addLabeledComponent(bodyPanel, "Vehicle Prof: ", vehicleOptions, c);
+			List<String> vehOpts = feature.getVehicleSelectionType().getValidVehicleClasses().stream()
+					.map(v -> v.getName()).toList();
+			addComboBox(bodyPanel, "Vehicle Prof:", vehOpts,
+					/* Getter */
+					() -> (feature.getVehicleProfsSelected().isEmpty()
+							|| feature.getVehicleProfsSelected().get(0) == null) ? vehOpts.get(0)
+									: feature.getVehicleProfsSelected().get(0).getName(),
+					/* Setter */
+					(s) -> feature.setVehicleProfsSelected(List.of(VehicleClass.getByName(s))), c,
+					/* Tooltip Getter */
+					() -> (feature.getVehicleProfsSelected().isEmpty()
+							|| feature.getVehicleProfsSelected().get(0) == null) ? ""
+									: feature.getVehicleProfsSelected().get(0).getDesc());
 			c.gridy++;
-			if (feature.getVehicleProfsSelected().isEmpty() || feature.getVehicleProfsSelected().get(0) == null)
-			{
-				vehicleOptions.setSelectedIndex(0);
-			}
-			else
-			{
-				vehicleOptions.setSelectedItem(feature.getVehicleProfsSelected().get(0));
-			}
 		}
 
 		// Multi-selections
@@ -435,6 +439,27 @@ public class FeaturePanel extends CollapsablePanel implements ActionListener, Li
 		}
 	}
 
+	private PropertyLinkedComboBox addComboBox(JComponent parent, String label, List<String> options,
+			Supplier<String> getter, Consumer<String> setter, GridBagConstraints c)
+	{
+		PropertyLinkedComboBox combo = new PropertyLinkedComboBox(options, getter, setter);
+		linkedProperties.add(combo);
+		combo.updateValue();
+		UILib.addLabeledComponent(parent, label, combo, c);
+		return combo;
+	}
+
+	private PropertyLinkedComboBox addComboBox(JComponent parent, String label, List<String> options,
+			Supplier<String> getter, Consumer<String> setter, GridBagConstraints c, Supplier<String> tooltipGetter)
+	{
+		PropertyLinkedComboBox combo = new PropertyLinkedComboBox(options, getter, setter);
+		combo.setTooltipGetter(tooltipGetter);
+		linkedProperties.add(combo);
+		combo.updateValue();
+		UILib.addLabeledComponent(parent, label, combo, c);
+		return combo;
+	}
+
 	@Override
 	public void actionPerformed(ActionEvent e)
 	{
@@ -477,20 +502,6 @@ public class FeaturePanel extends CollapsablePanel implements ActionListener, Li
 			}
 			feature.setLanguagesSelected(langsSelected);
 		}
-		else if (e.getSource().equals(resistanceOptions))
-		{
-			feature.setResistancesSelected(List.of((DamageType) resistanceOptions.getSelectedItem()));
-		}
-		else if (e.getSource().equals(vehicleOptions))
-		{
-			VehicleClass vc = (VehicleClass) vehicleOptions.getSelectedItem();
-			vehicleOptions.setToolTipText(vc.getDesc());
-			feature.setVehicleProfsSelected(List.of(vc));
-		}
-		else if (e.getSource().equals(toolOptions))
-		{
-			feature.setToolProfsSelected(List.of((Tool) toolOptions.getSelectedItem()));
-		}
 		else if (e.getSource().equals(selectableOptions))
 		{
 			SelectableNameAndType sel = (SelectableNameAndType) selectableOptions.getSelectedItem();
@@ -511,10 +522,6 @@ public class FeaturePanel extends CollapsablePanel implements ActionListener, Li
 				selectablePanel.revalidate();
 			}
 		}
-		else if (e.getSource().equals(specificSpellOptions))
-		{
-			feature.selectSpecificSpell((Spell) specificSpellOptions.getSelectedItem());
-		}
 		else if (e.getSource().equals(skillWAbilityOptions))
 		{
 			Skill skil = (Skill) skillWAbilityOptions.getSelectedItem();
@@ -522,10 +529,6 @@ public class FeaturePanel extends CollapsablePanel implements ActionListener, Li
 			{
 				feature.setSkillWAbilitySelected(skil);
 			}
-		}
-		else if (e.getSource().equals(ablIncOptions))
-		{
-			feature.setAbilityIncreasesSelected(List.of((AbilityIncrease) ablIncOptions.getSelectedItem()));
 		}
 	}
 
@@ -703,6 +706,8 @@ public class FeaturePanel extends CollapsablePanel implements ActionListener, Li
 	@Override
 	public void updateProperty(String prop)
 	{
+		linkedProperties.forEach(p -> p.updateValue());
+
 		switch (prop)
 		{
 			case PropertyListener.HOMEWORLD:
@@ -719,26 +724,6 @@ public class FeaturePanel extends CollapsablePanel implements ActionListener, Li
 			break;
 			case PropertyListener.LANGUAGES:
 				updateLangLists();
-			break;
-			case PropertyListener.ABILITYSCOREINC:
-				ablIncOptions.removeActionListener(this);
-				ablIncOptions.setSelectedItem(feature.getAbilityIncreasesSelected().get(0));
-				ablIncOptions.addActionListener(this);
-			break;
-			case PropertyListener.TOOLPROFS:
-				toolOptions.removeActionListener(this);
-				toolOptions.setSelectedItem(feature.getToolProfsSelected().get(0));
-				toolOptions.addActionListener(this);
-			break;
-			case PropertyListener.RESISTANCES:
-				resistanceOptions.removeActionListener(this);
-				resistanceOptions.setSelectedItem(feature.getResistancesSelected().get(0));
-				resistanceOptions.addActionListener(this);
-			break;
-			case PropertyListener.SPELLS:
-				specificSpellOptions.removeActionListener(this);
-				specificSpellOptions.setSelectedItem(feature.getSpecificSpellChoices().get(0));
-				specificSpellOptions.addActionListener(this);
 			break;
 		}
 	}
